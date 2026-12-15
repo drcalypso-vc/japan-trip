@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Japan Trip Planner</title>
+
+<!-- Taxi-view font (falls back to system Mincho/serif offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+
+<!-- iOS PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Japan Trip"><link rel="manifest" href="data:application/manifest+json,%7B%22name%22:%22Japan%20Trip%20Planner%22,%22short_name%22:%22Japan%20Trip%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23f7f4ee%22,%22theme_color%22:%22%23e04f3e%22,%22icons%22:[%7B%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20180'%3E%3Crect%20width='180'%20height='180'%20rx='36'%20fill='%23e04f3e'%3E%3Cg%20stroke='%23fdf9f2'%20stroke-width='11'%20fill='none'%20stroke-linecap='round'%3E%3Cpath%20d='M36%2062%20Q90%2044%20144%2062'/%3E%3Cpath%20d='M50%2086%20H130'/%3E%3Cpath%20d='M62%2062%20L56%20142'/%3E%3Cpath%20d='M118%2062%20L124%20142'/%3E%3C/g%3E%3C/svg%3E'%22,%22sizes%22:%22180x180%22,%22type%22:%22image/svg+xml%22%7D%5D%7D">
+<meta name="theme-color" id="themeColor" content="#f7f4ee">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23e04f3e'/%3E%3Cg stroke='%23fdf9f2' stroke-width='11' fill='none' stroke-linecap='round'%3E%3Cpath d='M36 62 Q90 44 144 62'/%3E%3Cpath d='M50 86 H130'/%3E%3Cpath d='M62 62 L56 142'/%3E%3Cpath d='M118 62 L124 142'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23e04f3e' stroke-width='2' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 5.5C7 4 17 4 21 5.5'/%3E%3Cpath d='M5 8.5H19'/%3E%3Cpath d='M6.8 6L6 20'/%3E%3Cpath d='M17.2 6L18 20'/%3E%3Cpath d='M6.4 11H17.6'/%3E%3C/g%3E%3C/svg%3E">
+
+<style>
+:root{
+  --bg:#f7f4ee; --card:#ffffff; --text:#1c1b18; --muted:#7a7466;
+  --line:rgba(28,27,24,.14); --line-soft:rgba(28,27,24,.08);
+  --verm:#e04f3e; --matcha:#389e73;
+  --verm-soft:rgba(224,79,62,.10); --matcha-soft:rgba(56,158,115,.13);
+  --c-food:#e04f3e; --c-cafe:#389e73; --c-shop:#b07f2e; --c-sight:#4f6fb8; --c-transit:#7d7a72;
+  --shadow:0 1px 2px rgba(28,27,24,.05), 0 4px 14px rgba(28,27,24,.06);
+  --grain:.05;
+  --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Iowan Old Style",Georgia,serif;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121316; --card:#1b1d22; --text:#f2efe9; --muted:#9a958a;
+  --line:rgba(242,239,233,.16); --line-soft:rgba(242,239,233,.08);
+  --verm-soft:rgba(224,79,62,.18); --matcha-soft:rgba(56,158,115,.20);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+  --grain:.07;
+}
+[data-theme="dark"] .topbar{
+  background:rgba(18,19,22,0.85);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  background:var(--bg); color:var(--text);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Helvetica Neue",sans-serif;
+  min-height:100dvh;
+}
+/* washi paper grain */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:var(--grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.app{position:relative; z-index:1; max-width:680px; margin:0 auto; padding:0 14px calc(96px + env(safe-area-inset-bottom));}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px;
+  margin:0 -14px; padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:rgba(247,244,238,0.88); border-bottom:1px solid var(--line-soft);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+.brand{display:flex; align-items:center; gap:9px; margin-right:auto;}
+.brand svg{width:26px; height:26px; color:var(--verm);}
+.brand h1{font-family:var(--serif); font-size:20px; font-weight:600; letter-spacing:.03em; margin:0;}
+.brand small{display:block; font-size:11px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; font-family:-apple-system,sans-serif;}
+.ibtn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-width:40px; height:40px; padding:0 10px; border-radius:12px;
+  background:var(--card); color:var(--text); border:1px solid var(--line);
+  font-size:13px; font-weight:600; cursor:pointer; text-decoration:none;
+}
+.ibtn svg{width:18px; height:18px;}
+.ibtn:active{transform:scale(.96);}
+.ibtn.danger{color:var(--verm);}
+
+/* ---------- tabs & filters ---------- */
+.tabs{display:flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px; margin-top:14px;}
+.tabs button{
+  flex:1; height:42px; border:0; border-radius:999px; background:transparent; color:var(--muted);
+  font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
+}
+.tabs button.active{background:var(--verm-soft); color:var(--verm);}
+.tabs .badge{
+  min-width:20px; height:20px; padding:0 6px; border-radius:999px; font-size:11px; line-height:20px;
+  background:var(--line-soft); color:var(--muted); text-align:center;
+}
+.tabs button.active .badge{background:var(--verm); color:#fff;}
+
+.filters{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.filters input,.filters select{
+  height:42px; border:1px solid var(--line); border-radius:12px; background:var(--card);
+  color:var(--text); font-size:16px; padding:0 12px;
+}
+.filters input{flex:1 1 100%;}
+.filters select{flex:1;}
+
+.day-jump-bar{
+  display:flex; align-items:center; gap:6px; padding:8px 2px 2px;
+  overflow-x:auto; flex-wrap:nowrap; white-space:nowrap;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.day-jump-bar::-webkit-scrollbar{display:none;}
+.day-jump-bar .ibtn{height:34px; padding:0 11px; font-size:12.5px; flex-shrink:0;}
+
+/* ---------- days ---------- */
+.day{margin-top:18px;}
+.day-head{display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:0 2px 8px;}
+.day-num{font-family:var(--serif); font-size:19px; font-weight:600; letter-spacing:.02em;}
+.day-num em{font-style:normal; color:var(--verm); margin-right:6px;}
+.day-head input{
+  border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text);
+  font-size:15px; padding:6px 2px; min-width:0;
+}
+.day-head input[type="date"]{width:132px; font-size:13.5px;}
+.day-city-wrap{
+  display:inline-grid; grid-template-columns:max-content; align-items:center;
+  height:30px; min-width:54px; max-width:190px;
+  border:1px solid var(--line); border-radius:999px;
+  background:var(--card); flex-shrink:0;
+}
+.day-city-wrap:focus-within{border-color:var(--verm); max-width:220px;}
+.day-city-sizer,
+.day-city-wrap input[type="text"].day-city-pill{
+  grid-area:1 / 1; width:100%; min-width:0; height:100%;
+  padding:0 11px; border:0; background:transparent;
+  font:700 12.5px/30px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Helvetica Neue",sans-serif;
+  text-align:center; color:var(--text);
+}
+.day-city-sizer{visibility:hidden; white-space:pre; pointer-events:none;}
+.day-city-wrap input[type="text"].day-city-pill::placeholder{color:var(--muted); font-weight:600;}
+.day-city-wrap input[type="text"].day-city-pill:focus{outline:none;}
+.day-head .ibtn{height:34px; min-width:34px; padding:0 8px;}
+.day-count{font-size:12px; color:var(--muted); margin-left:auto;}
+.day-toggle{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:28px; height:28px; border-radius:8px; border:1px solid var(--line);
+  background:var(--card); color:var(--muted); cursor:pointer; padding:0; flex-shrink:0;
+}
+.day-toggle svg{width:15px; height:15px; transition:transform .2s ease;}
+.day.collapsed .day-toggle svg{transform:rotate(-90deg);}
+.day.collapsed .day-list,
+.day.collapsed .nearby-banner,
+.day.collapsed .stay-row{display:none !important;}
+.day.collapsed .day-head{padding-bottom:2px; opacity:.78;}
+.day-list{display:flex; flex-direction:column; gap:10px; margin-left:18px; padding-left:18px; border-left:2px solid var(--line); margin-top:8px;}
+.nearby-banner{margin:0 0 10px;}
+.nearby-pill{
+  display:flex; align-items:center; gap:8px; width:100%; cursor:pointer; text-align:left;
+  background:var(--matcha-soft); border:1px solid var(--line); border-radius:999px;
+  padding:9px 14px; font-size:13px; font-weight:600; color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+.nearby-pill > svg{width:15px; height:15px; color:var(--matcha); flex:none;}
+.nearby-pill .chev{margin-left:auto; transition:transform .2s ease;}
+.nearby-banner.open .chev{transform:rotate(180deg);}
+.nearby-list{display:flex; flex-direction:column; gap:8px; margin-top:8px;}
+.nearby-item{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  background:var(--card); border:1px solid var(--line-soft); border-radius:12px;
+  padding:10px 12px; box-shadow:var(--shadow);
+}
+.nearby-main{flex:1; min-width:0;}
+.nearby-name{font-weight:700; font-size:14.5px; color:var(--text); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.nearby-hours{font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:6px; margin-top:4px;}
+.nearby-hours svg{width:13px; height:13px; color:var(--muted);}
+.nearby-move{
+  border:0; cursor:pointer; background:var(--matcha); color:#fff; font-weight:700;
+  font-size:12.5px; padding:9px 14px; border-radius:999px; white-space:nowrap;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+.nearby-move:active{transform:scale(.95);}
+
+.add-day{
+  width:100%; margin-top:12px; height:46px; border:1.5px dashed var(--line); border-radius:14px;
+  background:transparent; color:var(--muted); font-size:14px; font-weight:600; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.add-day svg{width:16px; height:16px;}
+.add-day:active{border-color:var(--verm); color:var(--verm);}
+
+/* ---------- spot cards ---------- */
+.spot{
+  position:relative;
+  background:var(--card); border:1px solid var(--line-soft); border-radius:14px;
+  box-shadow:var(--shadow); padding:12px 14px; transition:opacity .25s;
+}
+.spot.done{opacity:.5;}
+.spot.dragging{opacity:.28; border:1.5px dashed var(--verm); background:transparent; box-shadow:none;}
+.spot-drag-ghost{
+  position:fixed; z-index:90; pointer-events:none; margin:0;
+  opacity:.95; transform:scale(1.025) rotate(.6deg);
+  box-shadow:0 14px 32px rgba(28,27,24,.22), 0 4px 10px rgba(28,27,24,.12);
+  border:1.5px solid var(--verm);
+  transition:none !important;
+}
+.spot.drag-over-top{box-shadow:0 -3px 0 0 var(--verm), var(--shadow);}
+.spot.drag-over-bottom{box-shadow:0 3px 0 0 var(--verm), var(--shadow);}
+.day.drag-target-day{background:var(--verm-soft); border-radius:16px; box-shadow:0 0 0 6px var(--verm-soft);}
+.drag-handle{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:26px; height:32px; margin-left:-6px; margin-right:2px;
+  color:var(--muted); cursor:grab; touch-action:none; user-select:none; flex-shrink:0;
+}
+.drag-handle:active{cursor:grabbing; color:var(--verm);}
+.drag-handle svg{width:16px; height:16px;}
+
+.tag{
+  display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px;
+  font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+}
+.tag svg{width:14px; height:14px;}
+.tag-food{color:var(--c-food); background:rgba(224,79,62,.12);}
+.tag-cafe{color:var(--c-cafe); background:rgba(56,158,115,.14);}
+.tag-shopping{color:var(--c-shop); background:rgba(176,127,46,.14);}
+.tag-sightseeing{color:var(--c-sight); background:rgba(79,111,184,.14);}
+.tag-transit{color:var(--c-transit); background:rgba(125,122,114,.16);}
+.spot-food{border-left:3px solid var(--c-food);}
+.spot-cafe{border-left:3px solid var(--c-cafe);}
+.spot-shopping{border-left:3px solid var(--c-shop);}
+.spot-sightseeing{border-left:3px solid var(--c-sight);}
+.spot-transit{border-left:3px solid var(--c-transit);}
+.chip{
+  display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px;
+  border:1px solid var(--line); font-size:12px; color:var(--muted); font-weight:600;
+}
+.chip svg{width:13px; height:13px;}
+.res{padding:4px 9px; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
+.res-walkin{border:1px solid var(--line); color:var(--muted);}
+.res-booked{background:var(--matcha-soft); color:var(--matcha);}
+.res-needs{background:var(--verm-soft); color:var(--verm);}
+.visit-toggle{margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer;}
+.visit-toggle svg{width:18px; height:18px;}
+.spot.done .visit-toggle{background:var(--matcha); border-color:var(--matcha); color:#fff;}
+.spot-details{margin-top:9px; padding-top:7px; border-top:1px solid var(--line-soft);}
+.spot-details summary{font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; gap:4px;}
+/* ---------- spot header gradient (recording + status) ---------- */
+.spot-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:6px;}
+.spot-head .tag{display:flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:12.5px; color:var(--muted); font-weight:600;}
+.spot-status{display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px; font-size:11px; font-weight:700; color:var(--muted); background:transparent; border:0; cursor:pointer; user-select:none;}
+.spot-status:active{transform:scale(.94);}
+.spot-status svg{width:12px; height:12px;}
+.status-must{background:var(--verm-soft); color:var(--verm);}
+.status-nice{background:rgba(176,127,46,.10); color:#b07f2e;}
+.status-none{border:1px solid var(--line); color:var(--muted); opacity:.55;}
+.status-none:hover{opacity:1;}
+
+
+.spot-name{font-size:16.5px; font-weight:700; margin:9px 0 0; letter-spacing:.01em;}
+.spot.done .spot-name{text-decoration:underline; text-decoration-color:var(--matcha); text-decoration-thickness:2px;}
+.spot-ja{font-size:14px; color:var(--muted); margin-top:2px;}
+.spot-meta{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); margin-top:7px;}
+.spot-meta svg{width:14px; height:14px; color:var(--verm); flex:none;}
+.station-pill{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; border:1px solid rgba(56,158,115,.35); background:var(--matcha-soft); font-size:11.5px; color:var(--matcha); font-weight:700;}
+.station-pill svg{width:13px; height:13px; flex:none; color:inherit;}
+.spot-hours{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); margin-top:4px;}
+.spot-hours svg{width:14px; height:14px; flex:none;}
+.spot-notes{font-size:13.5px; margin-top:7px; padding-left:9px; border-left:2px solid var(--line);}
+.spot-foot{display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:11px;}
+.spot-foot .ibtn{height:38px; min-width:38px; padding:0 8px;}
+.move-wrap{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);}
+.move-wrap select{
+  height:38px; border:1px solid var(--line); border-radius:10px; background:var(--card);
+  color:var(--text); font-size:13px; padding:0 6px; max-width:170px;
+}
+.spacer{flex:1;}
+
+.empty{
+  text-align:center; color:var(--muted); font-size:13.5px; padding:26px 10px;
+  border:1.5px dashed var(--line); border-radius:14px; margin-top:4px;
+}
+.empty svg{width:22px; height:22px; display:block; margin:0 auto 8px; opacity:.6; transition:transform .15s ease, color .15s ease;}
+.empty.empty-add{cursor:pointer; transition:border-color .15s ease, color .15s ease, background .15s ease;}
+.empty.empty-add:hover{border-color:var(--verm); color:var(--text); background:var(--verm-soft);}
+.empty.empty-add:hover svg{color:var(--verm); opacity:1; transform:scale(1.08);}
+.empty.empty-add:active{transform:scale(.99);}
+
+/* ---------- FAB ---------- */
+.fab{
+  position:fixed; right:18px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:30;
+  width:58px; height:58px; border-radius:999px; border:0; cursor:pointer;
+  background:var(--verm); color:#fff; box-shadow:0 6px 18px rgba(224,79,62,.35);
+  display:flex; align-items:center; justify-content:center;
+}
+.fab svg{width:26px; height:26px;}
+.fab:active{transform:scale(.94);}
+/* ---------- survival phrases ---------- */
+.phrase-fab{
+  position:fixed; left:18px; right:auto; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:30;
+  height:46px; padding:0 16px; border-radius:999px; border:0; cursor:pointer;
+  background:var(--verm); color:#fff; box-shadow:0 6px 18px rgba(224,79,62,.35);
+  display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+.phrase-fab svg{width:18px; height:18px;}
+.phrase-fab:active{transform:scale(.94);}
+.phrase-drawer{position:fixed; inset:0; z-index:50; display:none;}
+.phrase-drawer.open{display:block;}
+.phrase-backdrop{position:absolute; inset:0; background:rgba(12,11,10,.5); opacity:0; transition:opacity .28s ease;}
+.phrase-drawer.shown .phrase-backdrop{opacity:1;}
+.phrase-sheet{
+  position:absolute; left:0; right:0; bottom:0; margin:0 auto; max-width:560px;
+  max-height:88dvh; display:flex; flex-direction:column;
+  background:var(--bg); border-radius:18px 18px 0 0; box-shadow:var(--shadow);
+  transform:translateY(100%); transition:transform .28s ease;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.phrase-drawer.shown .phrase-sheet{transform:translateY(0);}
+.phrase-head{display:flex; align-items:center; justify-content:space-between; padding:16px 18px 10px;}
+.phrase-head h2{margin:0; font-size:17px; font-family:var(--serif); color:var(--text);}
+.phrase-close{background:none; border:0; cursor:pointer; color:var(--muted); padding:6px; display:flex;}
+.phrase-close svg{width:20px; height:20px;}
+.phrase-list{overflow-y:auto; padding:6px 14px 18px; display:flex; flex-direction:column; gap:10px;}
+.phrase-card{
+  display:flex; flex-direction:column; gap:4px; text-align:left; width:100%;
+  background:var(--card); border:1px solid var(--line-soft); border-radius:14px;
+  padding:12px 14px; cursor:pointer; box-shadow:var(--shadow);
+}
+.phrase-card:active{transform:scale(.98);}
+.phrase-card{position:relative;}
+.phrase-del{
+  position:absolute; top:10px; right:10px; width:28px; height:28px;
+  border-radius:50%; border:1px solid var(--line); background:var(--bg);
+  color:var(--verm); display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer; padding:0;
+}
+.phrase-del svg{width:14px; height:14px;}
+.phrase-add-wrap{padding:10px 14px 16px; border-top:1px solid var(--line-soft); background:var(--bg);}
+.phrase-add-toggle{
+  width:100%; height:40px; border-radius:12px; border:1.5px dashed var(--line);
+  background:transparent; color:var(--muted); font-size:13.5px; font-weight:700;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.phrase-add-toggle svg{width:15px; height:15px;}
+.phrase-add-form{display:none; flex-direction:column; gap:8px; margin-top:8px;}
+.phrase-add-form.open{display:flex;}
+.phrase-add-form input{
+  width:100%; height:38px; border:1px solid var(--line); border-radius:10px;
+  background:var(--card); color:var(--text); font-size:14px; padding:0 10px;
+}
+.phrase-add-actions{display:flex; gap:8px;}
+.phrase-en{font-size:13px; color:var(--muted); font-weight:600;}
+.phrase-ja{font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif; font-size:21px; font-weight:700; color:var(--text); line-height:1.35;}
+.phrase-ro{font-size:12.5px; color:var(--muted); font-style:italic;}
+.phrase-zoom{
+  position:fixed; inset:0; z-index:70; display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:30px 22px calc(30px + env(safe-area-inset-bottom)); text-align:center; cursor:pointer;
+  background:var(--card); color:var(--text);
+}
+.phrase-zoom.open{display:flex;}
+.phrase-zoom-ja{font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif; font-size:clamp(30px, 8.5vw, 68px); font-weight:700; line-height:1.3; overflow-wrap:anywhere;}
+.phrase-zoom-en{font-size:clamp(15px, 3.4vw, 22px); font-weight:600; margin-top:26px;}
+.phrase-zoom-ro{font-size:14px; color:var(--muted); font-style:italic; margin-top:10px;}
+.phrase-zoom-hint{position:absolute; bottom:calc(14px + env(safe-area-inset-bottom)); left:0; right:0; font-size:12px; color:var(--muted);}
+
+/* ---------- modal (bottom sheet) ---------- */
+.overlay{
+  position:fixed; inset:0; z-index:40; background:rgba(12,11,10,.5);
+  display:none; align-items:flex-end; justify-content:center;
+}
+.overlay.open{display:flex;}
+.sheet{
+  width:100%; max-width:560px; max-height:92dvh; overflow-y:auto;
+  background:var(--card); border-radius:20px 20px 0 0; padding:18px 18px calc(24px + env(safe-area-inset-bottom));
+}
+@media(min-width:640px){
+  .overlay{align-items:center;}
+  .sheet{border-radius:20px; margin-bottom:4vh;}
+}
+.sheet h2{font-family:var(--serif); font-size:19px; margin:0 0 14px; letter-spacing:.02em;}
+.field{margin-bottom:12px;}
+.field label{display:block; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:5px;}
+.field input,.field select,.field textarea{
+  width:100%; border:1px solid var(--line); border-radius:12px; background:var(--bg);
+  color:var(--text); font-size:16px; padding:10px 12px; font-family:inherit;
+}
+.field textarea{resize:vertical; min-height:64px;}
+.row2{display:flex; gap:10px;}
+.row2 .field{flex:1;}
+.chips{display:flex; gap:6px; margin-top:7px;}
+.chips button{
+  height:34px; padding:0 12px; border-radius:999px; border:1px solid var(--line);
+  background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; cursor:pointer;
+}
+.chips button:active{border-color:var(--matcha); color:var(--matcha);}
+.sheet-foot{display:flex; gap:10px; margin-top:16px;}
+.btn{
+  height:48px; border-radius:14px; border:0; font-size:15px; font-weight:700; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 18px;
+}
+.btn svg{width:17px; height:17px;}
+.btn-primary{flex:1; background:var(--verm); color:#fff;}
+.btn-ghost{background:transparent; border:1px solid var(--line); color:var(--text);}
+.btn-danger{background:var(--verm-soft); color:var(--verm); width:48px; padding:0;}
+.btn:active{transform:scale(.97);}
+.hint{font-size:12px; color:var(--muted); margin-top:4px;}
+
+/* ---------- taxi view (show to driver/staff) ---------- */
+.taxi-view{
+  position:fixed; inset:0; z-index:60; background:#fff; color:#0a0a0a;
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:30px 20px calc(30px + env(safe-area-inset-bottom)); text-align:center;
+  font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;
+}
+.taxi-view.open{display:flex;}
+.taxi-name{font-size:clamp(42px, 11vw, 92px); font-weight:700; line-height:1.15; letter-spacing:.02em; overflow-wrap:anywhere;}
+.taxi-addr{font-size:clamp(19px, 4.6vw, 38px); font-weight:600; line-height:1.4; margin-top:20px; overflow-wrap:anywhere;}
+.taxi-en{font-family:-apple-system,BlinkMacSystemFont,sans-serif; font-size:13px; color:#555; margin-top:30px;}
+.taxi-close{
+  position:absolute; top:calc(12px + env(safe-area-inset-top)); right:14px;
+  width:48px; height:48px; border-radius:50%; border:2px solid #0a0a0a;
+  background:#fff; color:#0a0a0a; font-size:24px; line-height:1; cursor:pointer;
+}
+.taxi-close:active{transform:scale(.94);}
+/* cash only badge (screen) */
+.tag.tag-cashonly{background:rgba(224,79,62,.10); color:var(--verm); font-size:12px; font-weight:600; padding:4px 9px; border-radius:999px;}
+/* currency converter (screen) */
+.currency-panel{margin-top:8px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; display:flex; flex-wrap:wrap; gap:6px; font-size:14px;}
+.currency-label{font-weight:600; color:var(--muted);}
+.currency-input{width:90px; height:28px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font-size:14px; padding:0 6px;}
+.currency-result{font-weight:700; color:var(--verm);}
+.currency-rate-input{width:70px; height:28px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font-size:12px; padding:0 4px;}
+.currency-close{height:28px; width:28px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; font-size:13px;}
+.currency-row{display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
+/* daily spend */
+.day-spend{font-size:12px; font-weight:600; color:var(--muted); margin-top:4px;}
+.day-spend span{font-weight:700; color:var(--verm);}
+.day-stay{flex:1 1 100%; width:100%; height:34px; font-size:13px; padding:0 10px;}
+
+/* timeline rail & node dots */
+.spot-dot{position:absolute; left:-26px; box-shadow:0 0 0 3px var(--bg); top:18px; width:8px; height:8px; border-radius:50%; background:var(--line);}
+.spot.done .spot-dot{background:var(--matcha);}
+
+.day-date-pill{
+  position:relative; display:inline-flex; align-items:center; gap:5px;
+  height:30px; padding:0 10px; border-radius:999px;
+  border:1px solid var(--line); background:var(--card);
+  color:var(--matcha); font-size:12.5px; font-weight:700;
+  cursor:pointer; flex-shrink:0;
+}
+.day-date-pill.unset{color:var(--muted); font-weight:600;}
+.day-date-pill input[type="date"]{
+  position:absolute; inset:0; width:100%; height:100%;
+  opacity:0; cursor:pointer; border:0; padding:0; margin:0;
+}
+
+/* must-go filter button */
+[data-role="must-go-filter"]{font-size:11px; min-width:40px; border-radius:999px; background:var(--line-soft); color:var(--muted);}
+[data-role="must-go-filter"].active{background:var(--matcha-soft); color:var(--text); font-weight:600;}
+
+/* copy toast */
+.copy-toast{padding:6px 14px; border-radius:999px; background:var(--matcha); color:#fff; font-size:12px; font-weight:700; position:fixed; bottom:84px; left:50%; transform:translateX(-50%); z-index:999;}
+
+/* print */
+@page { margin: 9mm; }
+@media print {
+  .topbar, .tabs, .filters, #currencyPanel, .day-jump-bar, .fab, .phrase-fab, #overlay, #taxiView, #phraseDrawer, #phraseZoom { display: none !important; }
+  body, .app { background: #fff !important; color: #111 !important; }
+  .app { padding: 0 !important; max-width: none !important; }
+  .print-view { color: #111; font-size: 11px; line-height: 1.35; }
+  .print-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 4px; margin-bottom: 10px; }
+  .print-title { font-family: var(--serif); font-size: 16px; margin: 0; }
+  .print-sub { font-size: 10.5px; color: #444; }
+  .print-grid { column-count: 2; column-gap: 14px; }
+  .print-day { break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 6px; padding: 6px 8px; }
+  .print-day h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; margin: 0 0 5px; padding-bottom: 3px; border-bottom: 1px solid #888; }
+  .print-count { font-size: 10px; font-weight: 500; color: #555; }
+  .print-stay { font-size: 10.5px; font-weight: 600; color: #222; background: #f3f3f3; padding: 2px 5px; border-radius: 3px; margin: 0 0 5px; }
+  .print-spot { break-inside: avoid; margin: 0 0 6px; padding-left: 15px; position: relative; }
+  .print-spot:last-child { margin-bottom: 0; }
+  .print-box { position: absolute; left: 0; top: 0; font-size: 11px; line-height: 1.25; }
+  .print-spot-name { font-weight: 700; font-size: 11.5px; }
+  .print-ja { font-weight: 400; color: #333; font-size: 10.5px; }
+  .print-cash { display: inline-block; font-size: 9px; font-weight: 700; border: 1px solid #111; padding: 0 3px; border-radius: 2px; margin-left: 4px; text-transform: uppercase; }
+  .print-spot-meta { font-size: 10px; color: #444; margin-top: 1px; }
+  .print-spot-notes { font-size: 10px; color: #333; font-style: italic; margin-top: 1px; }
+  .print-empty { font-size: 10px; color: #666; font-style: italic; margin: 0; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5.5C7 4 17 4 21 5.5"/><path d="M5 8.5H19"/><path d="M6.8 6L6 20"/><path d="M17.2 6L18 20"/><path d="M6.4 11H17.6"/></svg>
+      <div>
+        <h1>Japan Trip</h1>
+        <small>Itinerary Planner</small>
+      </div>
+    </div>
+    <button class="ibtn" id="btnPrint" aria-label="Print itinerary" title="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg></button>
+    <button class="ibtn" id="btnTheme" aria-label="Toggle dark mode"></button>
+    <button class="ibtn" id="btnExport" aria-label="Export trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 9l6 6 6-6"/><path d="M4 21h16"/></svg></button>
+    <button class="ibtn" id="btnImport" aria-label="Import trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M6 9l6-6 6 6"/><path d="M4 21h16"/></svg></button>
+    <button class="ibtn" id="btnCurrency" title="¥ / € converter" aria-label="Currency converter">¥ / €</button>
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button id="tabItinerary" class="active" role="tab" aria-selected="true">Itinerary <span class="badge" id="countItin">0</span></button>
+    <button id="tabWishlist" role="tab" aria-selected="false">Wishlist <span class="badge" id="countWish">0</span></button>
+  </nav>
+
+  <div class="filters">
+    <input type="search" id="fSearch" placeholder="Search name, neighborhood, notes…" aria-label="Search spots">
+    <select id="fCity" aria-label="Filter by city"><option value="all">All cities</option></select>
+    <select id="fCat" aria-label="Filter by category">
+      <option value="all">All categories</option>
+      <option value="food">Food / Ramen</option>
+      <option value="cafe">Cafe / Matcha</option>
+      <option value="shopping">Shopping</option>
+      <option value="sightseeing">Sightseeing</option>
+      <option value="transit">Transit / Hotel</option>
+    </select>
+    <button class="ibtn" id="btnMustGo" data-role="must-go-filter" aria-label="Must-Go filter" style="font-size:12px; min-width:36px;">Must-Go</button>
+  </div>
+
+  <div class="currency-panel" id="currencyPanel" style="display:none">
+    <div class="currency-row">
+      <span class="currency-label">¥ → €:</span>
+      <input class="currency-input" id="convYen" placeholder="¥ value" inputmode="numeric">
+      <span class="currency-result" id="convResult">→ 0 €</span>
+    </div>
+    <div class="currency-row" style="margin-top:4px;">
+      <span class="currency-label">€ → ¥:</span>
+      <input class="currency-input" id="convEur" placeholder="€ value" inputmode="numeric">
+      <span class="currency-result" id="convResultEur">→ 0 ¥</span>
+    </div>
+    <div class="currency-row" style="margin-top:4px;">
+      <span class="currency-label">1 EUR =</span>
+      <input class="currency-rate-input" id="currencyRate" value="165">
+      <span class="currency-label">JPY</span>
+      <button class="ibtn" id="btnFetchRate" type="button" style="height:28px; min-width:auto; padding:0 9px; font-size:12px;">Live</button>
+      <span class="currency-label" id="rateStatus" style="font-size:11px;"></span>
+    </div>
+    <div class="currency-row" style="margin-top:4px;">
+      <span class="currency-label">Trip Total</span>
+      <span class="currency-result" id="tripTotalYen">0¥ ≈ 0€</span>
+    </div>
+    <div class="currency-row" style="margin-top:4px;">
+      <span class="currency-label">Locker / Seat Pin</span>
+      <input class="currency-input" id="lockerPin" placeholder="e.g. Kyoto Sta Locker #B42 · Car 7 Seat 12A" style="width:150px;"><button class="ibtn" id="btnCopyPin" type="button" style="height:28px; min-width:auto; padding:0 8px; font-size:11.5px;">Copy</button>
+      <button class="ibtn danger" id="btnStartBlank" type="button" style="height:28px; min-width:auto; padding:0 9px; font-size:11.5px; margin-left:auto;">Start Blank</button>
+      <button class="currency-close" id="currencyClose" title="Close">✕</button>
+    </div>
+  </div>
+
+  <main id="content"></main>
+</div>
+
+<button class="fab" id="btnAdd" aria-label="Add spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Add Spot</h2>
+    <div class="field">
+      <label for="mName">Place name (English) *</label>
+      <div style="display:flex; gap:8px;">
+        <input id="mName" placeholder="e.g. Senso-ji Temple" style="flex:1;">
+        <button class="ibtn" id="btnAutoFill" type="button" title="Look up Japanese name & address online" style="height:42px; padding:0 12px; white-space:nowrap;">Auto-Fill</button>
+      </div>
+      <div class="hint" id="autoFillStatus"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="mCity">City</label><input id="mCity" placeholder="Tokyo"></div>
+      <div class="field"><label for="mWard">Neighborhood / Ward</label><input id="mWard" placeholder="Shibuya"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="mCat">Category</label>
+        <select id="mCat">
+          <option value="food">Food / Ramen</option>
+          <option value="cafe">Cafe / Matcha</option>
+          <option value="shopping">Shopping</option>
+          <option value="sightseeing">Sightseeing</option>
+          <option value="transit">Transit / Hotel</option>
+        </select>
+      </div>
+      <div class="field"><label for="mDay">Day</label><select id="mDay"></select></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="mTime">Time slot or exact time</label>
+        <input id="mTime" placeholder="Morning, or e.g. 10:30">
+      </div>
+      <div class="field">
+        <label for="mCost">Est. Cost (¥)</label>
+        <input id="mCost" type="number" min="0" placeholder="¥">
+      </div>
+    </div>
+    <div class="chips" style="margin:-6px 0 12px;">
+      <button type="button" data-chip="Morning">Morning</button>
+      <button type="button" data-chip="Afternoon">Afternoon</button>
+      <button type="button" data-chip="Evening">Evening</button>
+    </div>
+    <details class="more-details">
+      <summary>More Details (Optional)</summary>
+      <div class="field"><label for="mJa">Japanese name (for taxi drivers &amp; locals)</label><input id="mJa" placeholder="e.g. 浅草寺">
+        <div class="hint">Tap Taxi on a spot to show drivers &amp; locals a full-screen Japanese card.</div></div>
+      <div class="field"><label for="mJaAddr">Japanese address (optional)</label><input id="mJaAddr" placeholder="e.g. 東京都台東区浅草2-3-1"></div>
+      <div class="field"><label for="mStation">Nearest Station &amp; Exit</label><input id="mStation" placeholder="e.g., Shinjuku · South Exit"></div>
+      <div class="field"><label for="mHours">Opening hours / closed days</label><input id="mHours" placeholder="e.g. 10:00–17:00 · Closed Tue"></div>
+      <div class="field"><label for="mRes">Reservation</label>
+        <select id="mRes">
+          <option value="walkin">Walk-in</option>
+          <option value="booked">Booked</option>
+          <option value="needs">Needs Booking</option>
+        </select>
+      </div>
+      <div class="field"><label for="mMaps">Google Maps URL (optional)</label><input id="mMaps" placeholder="Leave blank → auto search link">
+        <div class="hint">Blank fields generate a Google Maps search from name + city + neighborhood.</div>
+      </div>
+      <div class="field"><label for="mNotes">Notes (what to order / buy)</label><textarea id="mNotes" placeholder="e.g. Order tonkotsu with extra garlic"></textarea></div>
+      <div class="field"><label for="mPayment">Payment</label><select id="mPayment"><option value="walkin" selected>Card & IC OK</option><option value="cash">Cash Only</option></select></div>
+      <div class="field"><label for="mPriority">Priority</label>
+        <select id="mPriority">
+          <option value="none">Normal</option>
+          <option value="must">Must-Go</option>
+          <option value="nice">Nice to Have</option>
+        </select>
+      </div>
+    </details>
+    <div class="sheet-foot">
+      <button class="btn btn-danger" id="mDelete" aria-label="Delete spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg></button>
+      <button class="btn btn-ghost" id="mCancel">Cancel</button>
+      <button class="btn btn-primary" id="mSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="taxi-view" id="taxiView" role="dialog" aria-modal="true" aria-label="Show to taxi driver or staff">
+  <button class="taxi-close" id="taxiClose" aria-label="Close">&#10005;</button>
+  <div class="taxi-name" id="taxiName"></div>
+  <div class="taxi-addr" id="taxiAddr"></div>
+  <div class="taxi-en" id="taxiEn"></div>
+</div>
+
+<button class="phrase-fab" id="btnPhrases" aria-label="Survival phrases" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Phrases</span></button>
+
+<div class="phrase-drawer" id="phraseDrawer" role="dialog" aria-modal="true" aria-label="Japan survival phrases">
+  <div class="phrase-backdrop" id="phraseBackdrop"></div>
+  <div class="phrase-sheet" role="dialog" aria-modal="true" aria-label="Survival phrases">
+    <div class="phrase-head">
+      <h2>Survival Phrases</h2>
+      <button class="phrase-close" id="phraseCloseBtn" aria-label="Close phrases" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="phrase-list" id="phraseList"></div>
+    <div class="phrase-add-wrap">
+      <button class="phrase-add-toggle" id="btnToggleAddPhrase" type="button">+ Add Custom Phrase</button>
+      <div class="phrase-add-form" id="phraseAddForm">
+        <input id="pEn" placeholder="English * (e.g. Reservation under Smith)">
+        <input id="pJa" placeholder="Japanese * (e.g. すみすで予約しています)">
+        <input id="pRo" placeholder="Romaji (optional, e.g. Sumisu de yoyaku shite imasu)">
+        <div class="phrase-add-actions">
+          <button class="btn btn-ghost" id="btnCancelPhrase" type="button" style="height:38px; font-size:13px; flex:1;">Cancel</button>
+          <button class="btn btn-primary" id="btnSavePhrase" type="button" style="height:38px; font-size:13px; flex:2;">Save Phrase</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="phrase-zoom" id="phraseZoom" role="dialog" aria-modal="true" aria-label="Show phrase to staff">
+  <div class="phrase-zoom-ja" id="zoomJa"></div>
+  <div class="phrase-zoom-en" id="zoomEn"></div>
+<div class="phrase-zoom-ro" id="zoomRo"></div>
+  <div class="phrase-zoom-hint">Tap anywhere to go back</div>
+</div>
+
+<script>
+'use strict';
+/* ============================ Japan Trip Planner ============================ */
+const KEY = 'japan_trip_plan_v1';
+const TKEY = 'japan_trip_theme';
+
+const CAT_LABELS = { food:'Food / Ramen', cafe:'Cafe / Matcha', shopping:'Shopping', sightseeing:'Sightseeing', transit:'Transit / Hotel' };
+const RES_LABELS = { walkin:'Walk-in', booked:'Booked', needs:'Needs Booking' };
+
+const ICONS = {
+  bowl:'<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9.5 8.5c-.7-.9.7-1.5 0-2.6M14.5 8.5c-.7-.9.7-1.5 0-2.6"/>',
+  cup:'<path d="M5 9h11v3.5a5.5 5.5 0 0 1-11 0V9z"/><path d="M16 9.5h1.6a2 2 0 0 1 0 4H16"/><path d="M3.5 19.5h14"/>',
+  bag:'<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  torii:'<path d="M3 5.5C7 4 17 4 21 5.5"/><path d="M5 8.5H19"/><path d="M6.8 6L6 20"/><path d="M17.2 6L18 20"/><path d="M6.4 11H17.6"/>',
+  train:'<rect x="6" y="4" width="12" height="12" rx="3"/><path d="M6 10h12"/><circle cx="9.2" cy="13" r=".6" fill="currentColor" stroke="none"/><circle cx="14.8" cy="13" r=".6" fill="currentColor" stroke="none"/><path d="M8.5 16l-2 4M15.5 16l2 4"/>',
+  pin:'<path d="M12 21s-6.5-5.6-6.5-10a6.5 6.5 0 0 1 13 0c0 4.4-6.5 10-6.5 10z"/><circle cx="12" cy="11" r="2.3"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pencil:'<path d="M12 20h8"/><path d="M16.5 3.5l4 4L7 21H3v-4L16.5 3.5z"/>',
+  trash:'<path d="M5 7h14"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  up:'<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>',
+  down:'<path d="M12 5v14"/><path d="M5 12l7 7 7-7"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>',
+  sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+  route:'<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 16.4c1.6-1.6 2-3.6 3.6-4.2 1.6-.6 2.4-2.2 3.6-3.6"/>',
+  taxi:'<rect x="3" y="10" width="18" height="7" rx="2"/><path d="M6 10l1.5-4h9L18 10"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/><path d="M9 3.5h6"/>',
+  sort:'<path d="M3 6h18M6 12h12M10 18h4"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  chevron:'<path d="M17 6l-4.5 4.5-4.5-4.5"/>',
+  circle:'<circle cx="12" cy="12" r="3"/>',
+  grip:'<circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
+};
+const CAT_ICON = { food:'bowl', cafe:'cup', shopping:'bag', sightseeing:'torii', transit:'train' };
+
+function icon(name, cls){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"' + (cls ? ' class="'+cls+'"' : '') + '>' + ICONS[name] + '</svg>';
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function uid(){
+  return (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID()
+    : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+}
+
+/* ------------------------------ state ------------------------------ */
+let state = { days: [], spots: [] };
+let filters = { q:'', city:'all', cat:'all', must:false };
+const dayWeekday = {};
+let activeTab = 'itinerary';
+let nearbyExpanded = {};
+let dayCollapsed = {};
+function localDateOffsetStr(offsetDays){
+  const dt = new Date();
+  dt.setDate(dt.getDate() + (offsetDays || 0));
+  return [dt.getFullYear(), String(dt.getMonth() + 1).padStart(2, '0'), String(dt.getDate()).padStart(2, '0')].join('-');
+}
+function isDayCollapsed(d){
+  if (Object.prototype.hasOwnProperty.call(dayCollapsed, d.id)) return !!dayCollapsed[d.id];
+  if (!d.date) return false;
+  const today = localDateOffsetStr(0);
+  const tomorrow = localDateOffsetStr(1);
+  return d.date !== today && d.date !== tomorrow;
+}
+let editingId = null;
+
+function seedState(){
+  const d1 = uid(), d2 = uid(), d3 = uid();
+  const spots = [
+    { id:uid(), dayId:d1, name:'SHIBUYA SKY', ja:'渋谷スカイ', city:'Tokyo', ward:'Shibuya', station:'Shibuya · Hachiko Exit', cat:'sightseeing',
+      time:'Afternoon', hours:'10:00–22:30 · last entry 21:20', res:'needs', maps:'', payment:'walkin', estCost:0,
+      notes:'Rooftop deck — timed tickets sell out days ahead, book the sunset slot online.', visited:false },
+    { id:uid(), dayId:d1, name:'Ichiran Ramen Shibuya', ja:'一蘭 渋谷店', city:'Tokyo', ward:'Shibuya', station:'Shibuya · Hachiko Exit', cat:'food',
+      time:'Evening', hours:'Open 24h', res:'walkin', maps:'', payment:'walkin', estCost:0,
+      notes:'Tonkotsu in a private booth — pick noodle firmness "soft", add extra kaeshi & garlic.', visited:false },
+    { id:uid(), dayId:d2, name:'Senso-ji Temple', ja:'浅草寺', city:'Tokyo', ward:'Asakusa', station:'Asakusa · Exit 1', cat:'sightseeing',
+      time:'Morning', hours:'Grounds open 24h · main hall 06:00–17:00', res:'walkin', maps:'', payment:'cash', estCost:0,
+      notes:'Omikuji fortune paper, photo at the Kaminarimon gate, incense from the omoyoro.', visited:false },
+    { id:uid(), dayId:d2, name:'Nakamise-dori Snack Crawl', ja:'仲見世通り', city:'Tokyo', ward:'Asakusa', station:'Asakusa · Exit 1', cat:'food',
+      time:'Morning', hours:'Shops ~10:00–19:00', res:'walkin', maps:'', payment:'cash', estCost:0,
+      notes:'Ningyo-yaki, fresh-grated wasabi, age-manju — eat as you walk toward the temple.', visited:false },
+    { id:uid(), dayId:d3, name:'Kiyomizu-dera', ja:'清水寺', city:'Kyoto', ward:'Higashiyama', station:'Bus 206 · Kiyomizu-michi', cat:'sightseeing',
+      time:'Morning', hours:'06:00–18:00', res:'walkin', maps:'', payment:'cash', estCost:0,
+      notes:'Wooden stage over the hill, Otowa waterfall trio — go before 08:00 to beat the crowds.', visited:false },
+    { id:uid(), dayId:d3, name:'Ninenzaka & Sannenzaka', ja:'二年坂・三年坂', city:'Kyoto', ward:'Higashiyama', station:'Bus 206 · Kiyomizu-michi', cat:'shopping',
+      time:'Afternoon', hours:'Shops ~10:00–18:00', res:'walkin', maps:'', payment:'cash', estCost:0,
+      notes:'Stone-lane stroll between Kiyomizu-dera and Yasaka Shrine — yatsuhashi sampling, matcha soft cream.', visited:false },
+    { id:uid(), dayId:null, name:'Yasaka Shrine', ja:'八坂神社', city:'Kyoto', ward:'Higashiyama', cat:'sightseeing',
+      time:'Evening', hours:'Grounds open 24h · free', res:'walkin', maps:'', payment:'cash', estCost:0,
+      notes:'Lantern-lit Gion stroll after dark — the shrine gates glow red at night.', visited:false },
+    { id:uid(), dayId:null, name:'Nakameguro Canal Walk', ja:'中目黒リバーサイド', city:'Tokyo', ward:'Nakameguro', cat:'cafe',
+      time:'Afternoon', hours:'Canal-side cafés ~10:00–18:00', res:'walkin', maps:'', payment:'walkin', estCost:0,
+      notes:'Cherry-tree canal walk, specialty coffee roasters — pairs with Daikanyama record browsing.', visited:false }
+  ];
+  return { days:[ {id:d1, date:'2027-04-05', city:'Tokyo'}, {id:d2, date:'2027-04-06', city:'Tokyo'}, {id:d3, date:'2027-04-07', city:'Kyoto'} ], spots };
+}
+function normalizeSpot(s){
+  return {
+    id: s.id || uid(),
+    dayId: s.dayId || null,
+    name: String(s.name || ''),
+    ja: String(s.ja || ''),
+    jaAddr: String(s.jaAddr || ''),
+    city: String(s.city || ''),
+    ward: String(s.ward || ''),
+    station: String(s.station || ''),
+    cat: CAT_LABELS[s.cat] ? s.cat : 'food',
+    time: String(s.time || ''),
+    hours: String(s.hours || ''),
+    res: RES_LABELS[s.res] ? s.res : 'walkin',
+    maps: String(s.maps || ''),
+    notes: String(s.notes || ''),
+    priority: ['must', 'nice'].includes(s.priority) ? s.priority : 'none',
+    visited: !!s.visited,
+    payment: s.payment === 'cash' ? 'cash' : 'walkin',
+    estCost: Number(s.estCost) || 0
+  };
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.days) && Array.isArray(parsed.spots)) {
+        state = { days: parsed.days.map(d => ({ id: d.id || uid(), date: d.date || '', city: d.city || '', stay: d.stay || '' })), spots: parsed.spots.map(normalizeSpot) };
+        return;
+      }
+    }
+  } catch (e) { /* corrupted storage -> reseed */ }
+  state = seedState();
+  save();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+/* ------------------------------ helpers ------------------------------ */
+function dayIndex(id){ return state.days.findIndex(d => d.id === id); }
+function dayLabel(i){ return 'Day ' + (i + 1); }
+function spotById(id){ return state.spots.find(s => s.id === id); }
+
+function mapsFor(s){
+  if (s.maps && String(s.maps).trim()) return String(s.maps).trim();
+  const q = [s.name, s.jaAddr, s.ward, s.city].filter(Boolean).join(', ');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+function routeQuery(s){ return [s.ja || s.name, s.ward, s.city].filter(Boolean).join(', '); }
+function routeFor(spots){
+  const qs = (spots || []).map(s => encodeURIComponent(routeQuery(s))).filter(q => q);
+  if (!qs.length) return '';
+  if (qs.length === 1) return 'https://www.google.com/maps/search/?api=1&query=' + qs[0];
+  let url = 'https://www.google.com/maps/dir/?api=1&origin=' + qs[0] + '&destination=' + qs[qs.length - 1];
+  if (qs.length > 2) url += '&waypoints=' + qs.slice(1, -1).join('|');
+  return url + '&travelmode=transit';
+}
+
+function matches(s){
+  if (filters.must && (s.priority || 'none') !== 'must') return false;
+  if (filters.city !== 'all' && s.city !== filters.city) return false;
+  if (filters.cat !== 'all' && s.cat !== filters.cat) return false;
+  const q = filters.q.trim().toLowerCase();
+  if (q) {
+    const hay = [s.name, s.ja, s.ward, s.city, s.notes].join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+/* ------------------------------ mutations ------------------------------ */
+function addSpot(data){ state.spots.push(Object.assign({ id:uid(), dayId:null, name:'', ja:'', city:'', ward:'', station:'', cat:'food', time:'', hours:'', res:'walkin', maps:'', notes:'', priority:'none', visited:false, payment:'walkin', estCost:0 }, data)); save(); }
+function deleteSpot(id){ state.spots = state.spots.filter(s => s.id !== id); save(); }
+function cyclePriority(id){
+  const s = spotById(id); if (!s) return;
+  const p = s.priority || 'none';
+  s.priority = p === 'none' ? 'must' : p === 'must' ? 'nice' : 'none';
+  save();
+}
+function moveSpotTo(id, dayId){ const s = spotById(id); if (s) { s.dayId = dayId || null; save(); } }
+function toggleVisit(id){ const s = spotById(id); if (s) { s.visited = !s.visited; save(); } }
+
+function nearbyMatchesForDay(day){
+  const tokens = [];
+  const pushTok = v => { const t = String(v || '').trim(); if (t && !tokens.some(x => x.toLowerCase() === t.toLowerCase())) tokens.push(t); };
+  state.spots.forEach(s => { if (s.dayId === day.id) pushTok(s.ward); });
+  pushTok(day.city);
+  const isMatch = (s, t) => { const a = String(s.ward || '').toLowerCase(), b = String(t).toLowerCase(); return !!a && (a.includes(b) || b.includes(a)); };
+  const wish = state.spots.filter(s => !s.dayId && String(s.ward || '').trim());
+  const hits = wish.filter(s => tokens.some(t => isMatch(s, t)));
+  const matchedTokens = tokens.filter(t => hits.some(s => isMatch(s, t)));
+  return { hits, matchedTokens };
+}
+
+function renderNearbyBanner(day){
+  const r = nearbyMatchesForDay(day);
+  if (!r.hits.length) return '';
+  const open = !!nearbyExpanded[day.id];
+  const label = r.hits.length + ' nearby spot' + (r.hits.length === 1 ? '' : 's') + ' in Wishlist' + (r.matchedTokens.length ? ' (' + r.matchedTokens.join(' · ') + ')' : '');
+  let list = '';
+  if (open) {
+    list = '<div class="nearby-list">' + r.hits.map(s => {
+      const cat = CAT_LABELS[s.cat] || s.cat;
+      return '<div class="nearby-item" data-id="' + s.id + '">' +
+        '<div class="nearby-main">' +
+          '<div class="nearby-name">' + esc(s.name) + ' <span class="tag tag-' + esc(s.cat) + '">' + icon(CAT_ICON[s.cat] || 'torii') + esc(cat) + '</span></div>' +
+          (s.hours ? '<div class="nearby-hours">' + icon('clock') + esc(s.hours) + '</div>' : '') +
+        '</div>' +
+        '<button class="nearby-move" data-action="nearby-move" data-id="' + s.id + '" data-dayid="' + day.id + '">Move to ' + esc(dayLabel(dayIndex(day.id))) + '</button>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+  const bc = '--c-' + r.hits[0].cat;
+  return '<div class="nearby-banner' + (open ? ' open' : '') + '" style="border-left:3px solid var(' + bc + ')">' +
+    '<button class="nearby-pill" data-action="nearby-toggle" data-dayid="' + day.id + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      icon('pin') + '<span>' + esc(label) + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
+    '</button>' + list + '</div>';
+}
+
+function moveSpotRelative(dragId, targetId, targetDayId, insertAfter){
+  const srcIdx = state.spots.findIndex(s => s.id === dragId);
+  if (srcIdx < 0) return;
+  const [moved] = state.spots.splice(srcIdx, 1);
+  if (targetId && targetId !== dragId) {
+    const tgtIdx = state.spots.findIndex(s => s.id === targetId);
+    if (tgtIdx >= 0) {
+      moved.dayId = state.spots[tgtIdx].dayId || null;
+      state.spots.splice(insertAfter ? tgtIdx + 1 : tgtIdx, 0, moved);
+      save();
+      return;
+    }
+  }
+  moved.dayId = targetDayId || null;
+  state.spots.push(moved);
+  save();
+}
+
+function reorder(id, dir){
+  const s = spotById(id); if (!s) return;
+  const groupKey = x => x.dayId || '';
+  const peers = state.spots.filter(x => groupKey(x) === groupKey(s));
+  const i = peers.indexOf(s);
+  const j = i + dir;
+  if (j < 0 || j >= peers.length) return;
+  const a = state.spots.indexOf(s), b = state.spots.indexOf(peers[j]);
+  const tmp = state.spots[a]; state.spots[a] = state.spots[b]; state.spots[b] = tmp;
+  save();
+}
+
+function addDay(){ state.days.push({ id:uid(), date:'', city:'' }); save(); }
+function deleteDay(id){
+  const i = dayIndex(id); if (i < 0) return;
+  state.days.splice(i, 1);
+  state.spots.forEach(s => { if (s.dayId === id) s.dayId = null; });
+  save();
+}
+function updateDay(id, field, value){ const d = state.days.find(x => x.id === id); if (d) { d[field] = value; save(); } }
+function sortDayById(dayId){
+  const toNum = t => {
+    const v = String(t || '').trim();
+    const o = { Morning: 9, Afternoon: 14, Evening: 19 };
+    if (o[v] != null) return o[v];
+    const m = v.match(/^(\d{1,2}):(\d{2})/);
+    return m ? Number(m[1]) + Number(m[2]) / 60 : 99;
+  };
+  const daySpots = state.spots.filter(s => s.dayId === dayId).sort((a, b) => toNum(a.time) - toNum(b.time));
+  let k = 0;
+  state.spots = state.spots.map(s => (s.dayId === dayId ? daySpots[k++] : s));
+  save();
+}
+function jumpToDay(dayId){ const s = contentEl.querySelector('section[data-dayid="'+dayId+'"]'); if (s) { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+
+function exportPayload(){
+  return { app:'japan-trip-planner', version:1, exportedAt:new Date().toISOString(), days:state.days, spots:state.spots, currencyRate: localStorage.getItem('currencyRate') || '165', currencyRateDate: localStorage.getItem('currencyRateDate') || '', customPhrases: customPhrases };
+}
+function importData(data){
+  if (!data || !Array.isArray(data.days) || !Array.isArray(data.spots)) throw new Error('Not a Japan Trip export file');
+  const idMap = {};
+  state.days = data.days.map(d => { const nid = uid(); idMap[d.id] = nid; return { id:nid, date:d.date || '', city:d.city || '', stay:d.stay || '' }; });
+  state.spots = data.spots.map(s => Object.assign(normalizeSpot(s), { id: uid(), dayId: idMap[s.dayId] || null }));
+  save();
+  const cr = data.currencyRate;
+  if (typeof cr === 'string' && !isNaN(Number(cr))) {
+    localStorage.setItem('currencyRate', cr);
+    if ($('currencyRate')) $('currencyRate').value = cr;
+  }
+  const crd = data.currencyRateDate;
+  if (crd) localStorage.setItem('currencyRateDate', crd);
+  if (Array.isArray(data.customPhrases)) {
+    customPhrases = data.customPhrases.filter(p => p && (p.en || p.ja)).map(p => ({
+      id: p.id || uid(),
+      en: String(p.en || '').trim(),
+      ja: String(p.ja || '').trim(),
+      ro: String(p.ro || '').trim(),
+      custom: true
+    }));
+    saveCustomPhrases();
+  }
+}
+
+/* ------------------------------ rendering ------------------------------ */
+const $ = id => document.getElementById(id);
+const contentEl = $('content');
+
+function renderCounts(){
+  $('countItin').textContent = String(state.spots.filter(s => s.dayId).length);
+  $('countWish').textContent = String(state.spots.filter(s => !s.dayId).length);
+}
+
+function renderCityOptions(){
+  const sel = $('fCity');
+  const cities = [...new Set(state.spots.map(s => s.city).filter(Boolean))].sort();
+  const cur = filters.city;
+  sel.innerHTML = '<option value="all">All cities</option>' +
+    cities.map(c => '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  if (cur !== 'all' && !cities.includes(cur)) { filters.city = 'all'; sel.value = 'all'; }
+}
+
+function spotCard(s, posInGroup, groupSize){
+  const cat = CAT_LABELS[s.cat] || s.cat;
+  const cvar = '--c-' + s.cat;
+  const pri = s.priority || 'none';
+  // Up Next badge for first unvisited stop in this day
+  const spotsInDay = state.spots.filter(x => x.dayId === s.dayId);
+  let upNextBadge = '';
+  if (s.dayId && !s.visited) {
+    const firstUnvisited = spotsInDay.find(x => !x.visited);
+    if (firstUnvisited && firstUnvisited.id === s.id) {
+      upNextBadge = '<span class="spot-upnext" style="display:inline-flex; gap:4px; border-radius:999px; padding:3px 9px; font-size:10.5px; font-weight:600; background:var(--verm-soft); color:var(--verm);">' + icon('chevron') + 'Up Next</span>';
+    }
+  }
+  let foot = '';
+  if (groupSize > 1) {
+    foot += '<button class="ibtn" data-action="up" data-id="' + s.id + '" aria-label="Move up"' + (posInGroup === 0 ? ' disabled style="opacity:.35"' : '') + '>' + icon('up') + '</button>';
+    foot += '<button class="ibtn" data-action="down" data-id="' + s.id + '" aria-label="Move down"' + (posInGroup === groupSize - 1 ? ' disabled style="opacity:.35"' : '') + '>' + icon('down') + '</button>';
+  }
+  foot += '<span class="move-wrap">' + icon('torii') + '<select data-role="move" data-id="' + s.id + '" aria-label="Move to day">' +
+    '<option value=""' + (!s.dayId ? ' selected' : '') + '>Wishlist</option>' +
+    state.days.map((d, i) => '<option value="' + d.id + '"' + (s.dayId === d.id ? ' selected' : '') + '>' + dayLabel(i) + (d.city ? ' · ' + esc(d.city) : '') + '</option>').join('') +
+    '</select></span>';
+  let quickActions = '<a class="ibtn" href="' + esc(mapsFor(s)) + '" target="_blank" rel="noopener" aria-label="Open in Google Maps">' + icon('pin') + 'Map</a>';
+  quickActions += '<button class="ibtn" data-action="taxi" data-id="' + s.id + '" aria-label="Show to taxi driver or staff">' + icon('taxi') + 'Taxi</button>';
+  quickActions += '<button class="ibtn" data-action="copy" data-id="' + s.id + '" aria-label="Copy Japanese name + address" style="min-width:28px;">' + icon('copy') + '</button>';
+  quickActions += '<button class="ibtn" data-action="edit" data-id="' + s.id + '" aria-label="Edit spot" style="min-width:28px;">' + icon('pencil') + '</button>';
+  foot += '<button class="ibtn danger" data-action="del" data-id="' + s.id + '" aria-label="Delete spot">' + icon('trash') + '</button>';
+
+  // priority badge (always visible so user can cycle must -> nice -> none -> must)
+  let priBadge = '';
+  if (pri === 'must') {
+    priBadge = '<button type="button" class="spot-status status-must" data-action="cycle-priority" data-id="' + s.id + '" title="Must-Go (tap to cycle)" aria-label="Priority: must-go. Tap to change">' + icon('star') + '</button>';
+  } else if (pri === 'nice') {
+    priBadge = '<button type="button" class="spot-status status-nice" data-action="cycle-priority" data-id="' + s.id + '" title="Nice to Have (tap to cycle)" aria-label="Priority: nice-to-have. Tap to change">' + icon('chevron') + '</button>';
+  } else {
+    priBadge = '<button type="button" class="spot-status status-none" data-action="cycle-priority" data-id="' + s.id + '" title="Normal priority (tap to mark Must-Go)" aria-label="Priority: normal. Tap to change">' + icon('star') + '</button>';
+  }
+
+  // Details toggle for hours, notes, and card actions
+  const hasNotesOrHours = !!(s.hours || s.notes);
+  const detailsBlock = '<details class="spot-details"><summary>' + icon('chevron') + (hasNotesOrHours ? 'Notes & Actions' : 'Actions') + '</summary>' +
+    (s.hours ? '<div class="spot-hours">' + icon('clock') + esc(s.hours) + '</div>' : '') +
+    (s.notes ? '<div class="spot-notes">' + esc(s.notes) + '</div>' : '') +
+    '<div class="spot-foot">' + foot + '</div>' +
+  '</details>';
+
+  return '<article class="spot spot-' + esc(s.cat) + (s.visited ? ' done' : '') + '" data-id="' + s.id + '">' +
+    '<span class="spot-dot" aria-hidden="true"></span>' +
+    '<div class="spot-head"><span class="drag-handle" data-drag-id="' + s.id + '" aria-label="Drag to reorder">' + icon('grip') + '</span>' + upNextBadge +
+      '<span class="tag tag-' + esc(s.cat) + '">' + icon(CAT_ICON[s.cat] || 'torii') + esc(cat) + '</span>' +
+      (s.time ? '<span class="chip">' + icon('clock') + esc(s.time) + '</span>' : '') +
+      (Number(s.estCost) > 0 ? '<span class="chip">¥' + esc(s.estCost) + '</span>' : '') +
+      priBadge +
+      '<span class="res res-' + esc(s.res) + '">' + esc(RES_LABELS[s.res] || s.res) + '</span>' +
+      (s.payment === 'cash' ? '<span class="tag tag-cashonly">Cash Only</span>' : '') +
+      '<button class="visit-toggle" data-action="visit" data-id="' + s.id + '" aria-label="' + (s.visited ? 'Mark as not visited' : 'Mark as visited') + '">' + icon('check') + '</button>' +
+    '</div>' +
+    '<h3 class="spot-name">' + esc(s.name) + '</h3>' +
+    (s.ja ? '<div class="spot-ja">' + esc(s.ja) + '</div>' : '') +
+    '<div class="spot-meta">' + icon('pin') + esc([s.city, s.ward].filter(Boolean).join(' · ')) +
+      (s.station ? '<span class="station-pill">' + icon('train') + esc(s.station) + '</span>' : '') + '</div>' +
+    '<div class="spot-quick" style="display:flex; gap:6px; margin-top:9px;">' + quickActions + '</div>' +
+    detailsBlock +
+  '</article>';
+}
+
+function emptyMsg(text){ return '<div class="empty">' + icon('torii') + text + '</div>'; }
+
+function renderContent(){
+  const openSpotIds = new Set([...contentEl.querySelectorAll('.spot-details[open]')].map(el => el.closest('.spot')?.dataset.id).filter(Boolean));
+  const dateFns = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const monNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  state.days.forEach((d, i) => {
+    if (d.date) {
+      const parts = d.date.split('-');
+      if (parts.length === 3) {
+        const dt = new Date(parts[0], parts[1]-1, parts[2]);
+        const wd = dateFns[dt.getDay()];
+        const mm = monNames[dt.getMonth()];
+        const dd = dt.getDate();
+        dayWeekday[d.id] = wd + ', ' + mm + ' ' + dd;
+      }
+    } else { dayWeekday[d.id] = ''; }
+  });
+  let html = '';
+  if (activeTab === 'itinerary') {
+const now = new Date(); const todayStr = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    const todayObj = state.days.find(dd => dd.date === todayStr);
+    html += '<div class="day-jump-bar">' +
+      (todayObj ? '<button class="ibtn" data-action="jump-day" data-dayid="' + todayObj.id + '" style="background:var(--verm); color:#fff; border-color:var(--verm);">Today</button>' : '') +
+      state.days.map((dd, di) =>
+      '<button class="ibtn" data-action="jump-day" data-dayid="' + dd.id + '" aria-label="Jump to ' + dayLabel(di) + '">' +
+        'Day ' + (di+1) + (dd.city ? ' · ' + esc(dd.city) : '') +
+      '</button>'
+      ).join('') +
+    '</div>' +
+    '\n';
+    state.days.forEach((d, i) => {
+      const inDay = state.spots.filter(s => s.dayId === d.id && matches(s));
+      const total = state.spots.filter(s => s.dayId === d.id).length;
+      const doneCount = state.spots.filter(s => s.dayId === d.id && s.visited).length;
+      const collapsed = isDayCollapsed(d);
+      html += '<section class="day' + (collapsed ? ' collapsed' : '') + '" data-dayid="' + d.id + '">' +
+      '<div class="day-head">' +
+      '<button type="button" class="day-toggle" data-action="toggle-day" data-dayid="' + d.id + '" aria-expanded="' + (!collapsed) + '" aria-label="Toggle ' + dayLabel(i) + '">' + icon('chevron') + '</button>' +
+        '<span class="day-num">' + dayLabel(i) + '</span>' +
+        '<label class="day-date-pill' + (d.date ? '' : ' unset') + '">' +
+          '<span>' + esc(dayWeekday[d.id] || 'Set date') + '</span>' +
+          '<input type="date" value="' + esc(d.date) + '" data-role="day-date" data-dayid="' + d.id + '" aria-label="Day date">' +
+        '</label>' +
+          '<span class="day-city-wrap">' +
+            '<span class="day-city-sizer" aria-hidden="true">' + esc(d.city || 'Set city') + '</span>' +
+            '<input type="text" size="1" class="day-city-pill" value="' + esc(d.city) + '" placeholder="Set city" data-role="day-city" data-dayid="' + d.id + '" aria-label="Main city">' +
+          '</span>' +
+          '<span class="day-count">' + (doneCount > 0 ? doneCount + '/' : '') + inDay.length + (inDay.length !== total ? ' (' + total + ')' : '') + ' stop' + (total === 1 ? '' : 's') + (total > 0 && doneCount === total ? ' ✓' : '') + '</span>' +
+          (inDay.length ? '<a class="ibtn route-link" href="' + esc(routeFor(inDay)) + '" target="_blank" rel="noopener" aria-label="Open ' + dayLabel(i) + ' route in Google Maps" title="Route">' + icon('route') + '</a>' : '') +
+          '<button class="ibtn danger" data-action="day-del" data-dayid="' + d.id + '" aria-label="Delete day">' + icon('trash') + '</button>' +
+          '<button class="ibtn" data-action="sort-day" data-dayid="' + d.id + '" aria-label="Sort by time" title="Sort">' + icon('sort') + '</button>' +
+          (() => {
+            const spots = state.spots.filter(s => s.dayId === d.id);
+            const spend = spots.reduce((sum, s) => sum + (Number(s.estCost) || 0), 0);
+            const rate = Number(localStorage.getItem('currencyRate') || '165');
+            return spend > 0 ? '<div class="day-spend"><span>' + esc(dayLabel(i)) + '</span>: <span>' + spend + '¥</span> ≈ ' + (spend / rate).toFixed(1) + '€</div>' : '';
+          })() +
+          '<div class="stay-row" style="display:flex; gap:6px; flex:1 1 100%; align-items:center;">' +
+          '<input type="text" class="day-stay" placeholder="Base hotel or train reservation note…" value="' + esc(d.stay || '') + '" data-role="day-stay" data-dayid="' + d.id + '" aria-label="Stay note"> ' +
+          '<button class="ibtn" data-action="taxi-day" data-dayid="' + d.id + '" aria-label="Show stay note to taxi driver or staff">' + icon('taxi') + 'Taxi</button>' +
+          '</div>' +
+        '</div>' +
+        renderNearbyBanner(d) +
+        '<div class="day-list">' + (inDay.length ? inDay.map((s, j) => spotCard(s, j, inDay.length)).join('') : (total ? emptyMsg('No spots match the current filters.') : '<div class="empty empty-add" role="button" tabindex="0" data-action="add-spot-day" data-dayid="' + d.id + '" aria-label="Add spot to ' + dayLabel(i) + '">' + icon('torii') + 'No spots yet — tap here or + to add one.</div>')) + '</div>' +
+      '</section>';
+    });
+    html += '<button class="add-day" data-action="add-day">' + icon('plus') + 'Add Day</button>';
+  } else {
+    const wish = state.spots.filter(s => !s.dayId && matches(s));
+    html = wish.length ? wish.map((s, j) => spotCard(s, j, wish.length)).join('') : emptyMsg('Nothing in the Wishlist yet — tap + to save a spot for later.');
+  }
+  contentEl.innerHTML = html;
+  openSpotIds.forEach(id => { const det = contentEl.querySelector('.spot[data-id="' + id + '"] .spot-details'); if (det) det.open = true; });
+  updateTripTotal();
+}
+
+function renderAll(){ renderCounts(); renderCityOptions(); renderContent(); updateTripTotal(); }
+
+/* ------------------------------ modal ------------------------------ */
+let lastFocusedEl = null;
+function openModal(spot, defaultDayId){
+  lastFocusedEl = document.activeElement;
+  editingId = spot ? spot.id : null;
+  const presetDay = (!spot && defaultDayId) ? state.days.find(d => d.id === defaultDayId) : null;
+  $('sheetTitle').textContent = spot ? 'Edit Spot' : 'Add Spot';
+  $('mDelete').style.display = spot ? '' : 'none';
+  $('mName').value = spot ? spot.name : '';
+  if ($('autoFillStatus')) $('autoFillStatus').textContent = '';
+  $('mJa').value = spot ? spot.ja : '';
+  $('mJaAddr').value = spot ? (spot.jaAddr || '') : '';
+  $('mCity').value = spot ? spot.city : (presetDay && presetDay.city ? presetDay.city : '');
+  $('mWard').value = spot ? spot.ward : '';
+  $('mStation').value = spot ? (spot.station || '') : '';
+  $('mCat').value = spot ? spot.cat : 'food';
+  $('mRes').value = spot ? spot.res : 'walkin';
+  $('mTime').value = spot ? spot.time : '';
+  $('mHours').value = spot ? spot.hours : '';
+  $('mMaps').value = spot ? spot.maps : '';
+  $('mNotes').value = spot ? spot.notes : '';
+  $('mPayment').value = spot ? (spot.payment || 'walkin') : 'walkin';
+  $('mCost').value = spot ? (spot.estCost || '') : '';
+  $('mPriority').value = spot ? (spot.priority || 'none') : 'none';
+  $('mDay').innerHTML = '<option value="">Unscheduled / Wishlist</option>' +
+    state.days.map((d, i) => '<option value="' + d.id + '">' + dayLabel(i) + (d.city ? ' · ' + esc(d.city) : '') + '</option>').join('');
+  $('mDay').value = spot ? (spot.dayId || '') : (defaultDayId || (activeTab === 'wishlist' ? '' : (state.days[0] ? state.days[0].id : '')));
+  $('overlay').classList.add('open');
+  $('mName').focus();
+}
+function closeModal(){ $('overlay').classList.remove('open'); editingId = null; if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') { lastFocusedEl.focus(); lastFocusedEl = null; } }
+
+/* ------------------------------ taxi view ------------------------------ */
+function jaSplit(s){
+  const addr = String((s && s.jaAddr) || '').trim();
+  if (addr) return { name:String((s && s.ja) || '').trim(), addr };
+  const ja = String((s && s.ja) || '').trim();
+  if (ja.indexOf('\u00b7') !== -1) {
+    const parts = ja.split('\u00b7').map(x => x.trim()).filter(Boolean);
+    return { name:parts[0] || '', addr:parts.slice(1).join(' \u00b7 ') };
+  }
+  return { name:ja, addr:'' };
+}
+function openTaxiView(s){
+  if (!s) return;
+  const parts = jaSplit(s);
+  $('taxiName').textContent = parts.name || String(s.name || '');
+  $('taxiAddr').textContent = parts.addr;
+  $('taxiAddr').style.display = parts.addr ? '' : 'none';
+  $('taxiEn').textContent = String(s.name || '');
+  $('taxiView').classList.add('open');
+}
+function closeTaxiView(){ $('taxiView').classList.remove('open'); }
+
+function formatJaAddress(addr){
+  if (!addr) return '';
+  const pref = addr.province || addr.state || '';
+  const city = addr.city || addr.town || addr.village || '';
+  const ward = addr.suburb || addr.city_district || addr.quarter || addr.neighbourhood || '';
+  const road = addr.road || '';
+  const house = addr.house_number || '';
+  return [pref, city, ward, road, house].filter(Boolean).join('');
+}
+
+async function autoFillSpotDetails(coords){
+  const btn = $('btnAutoFill');
+  const status = $('autoFillStatus');
+  const nameVal = $('mName').value.trim();
+  const cityVal = $('mCity').value.trim();
+  const wardVal = $('mWard').value.trim();
+
+  if (!coords && !nameVal) {
+    if (status) status.textContent = 'Enter a place name first.';
+    $('mName').focus();
+    return;
+  }
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = 'Looking up Japanese name & address…';
+
+  try {
+    let lat = coords ? coords.lat : null;
+    let lon = coords ? coords.lon : null;
+    let enResult = null;
+
+    if (lat == null || lon == null) {
+      const q = [nameVal, wardVal, cityVal, 'Japan'].filter(Boolean).join(', ');
+      const enUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&accept-language=en&q=' + encodeURIComponent(q);
+      const enRes = await fetch(enUrl);
+      if (!enRes.ok) throw new Error('Lookup failed');
+      const enList = await enRes.json();
+      if (!Array.isArray(enList) || !enList.length) {
+        if (status) status.textContent = 'No exact match found — try adding a city.';
+        return;
+      }
+      enResult = enList[0];
+      lat = enResult.lat;
+      lon = enResult.lon;
+    }
+
+    const jaUrl = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=ja&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon);
+    const jaRes = await fetch(jaUrl);
+    if (!jaRes.ok) throw new Error('Reverse lookup failed');
+    const jaData = await jaRes.json();
+
+    const jaName = (jaData && (jaData.name || (jaData.namedetails && jaData.namedetails.name))) || '';
+    const jaAddr = formatJaAddress(jaData && jaData.address);
+    const enAddr = (enResult && enResult.address) || {};
+    const detCity = enAddr.city || enAddr.town || enAddr.province || '';
+    const detWard = enAddr.suburb || enAddr.city_district || enAddr.quarter || enAddr.neighbourhood || '';
+
+    if (jaName && !$('mJa').value.trim()) $('mJa').value = jaName;
+    if (jaAddr && !$('mJaAddr').value.trim()) $('mJaAddr').value = jaAddr;
+    if (detCity && !$('mCity').value.trim()) $('mCity').value = detCity.replace(/\s+City$/i, '');
+    if (detWard && !$('mWard').value.trim()) $('mWard').value = detWard.replace(/\s+Ward$/i, '');
+
+    const detailsEl = document.querySelector('#overlay details.more-details');
+    if (detailsEl) detailsEl.open = true;
+    if (status) status.textContent = 'Filled & ready to save offline.';
+  } catch (e) {
+    if (status) status.textContent = 'Offline or lookup unavailable — enter manually.';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function handleMapsUrlPaste(){
+  const raw = $('mMaps').value.trim();
+  if (!raw) return;
+  const placeMatch = raw.match(/\/maps\/place\/([^/@?]+)/);
+  if (placeMatch && !$('mName').value.trim()) {
+    try {
+      $('mName').value = decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+    } catch (e) {}
+  }
+  const coordMatch = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || raw.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (coordMatch) {
+    autoFillSpotDetails({ lat: coordMatch[1], lon: coordMatch[2] });
+  }
+}
+
+function saveFromModal(){
+  const name = $('mName').value.trim();
+  if (!name) { alert('Please enter a place name.'); $('mName').focus(); return; }
+  const data = {
+    name, ja:$('mJa').value.trim(), jaAddr:$('mJaAddr').value.trim(), city:$('mCity').value.trim(), ward:$('mWard').value.trim(), station:$('mStation').value.trim(),
+    cat:$('mCat').value, dayId:$('mDay').value || null, time:$('mTime').value.trim(),
+    hours:$('mHours').value.trim(), res:$('mRes').value, maps:$('mMaps').value.trim(), notes:$('mNotes').value.trim(),
+    payment:$('mPayment').value, estCost:Number($('mCost').value)||0, priority:$('mPriority').value
+  };
+  if (editingId) { Object.assign(spotById(editingId), data); save(); }
+  else { addSpot(data); }
+  closeModal(); renderAll();
+}
+
+function showToast(msg){
+  const toast = document.createElement('div');
+  toast.className = 'copy-toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 1400);
+}
+function copyTextWithFallback(text){
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copied')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    showToast(ok ? 'Copied' : 'Copy failed');
+  } catch (e) {
+    showToast('Copy failed');
+  }
+}
+function doCopy(spot){
+  if (!spot) return;
+  const addr = String(spot.jaAddr || '').trim();
+  const ja = String(spot.ja || '').trim();
+  const name = String(spot.name || '').trim();
+  const text = [ja || name, addr].filter(Boolean).join(' ');
+  copyTextWithFallback(text);
+}
+
+/* ------------------------------ export / import ------------------------------ */
+function exportTrip(){
+  const blob = new Blob([JSON.stringify(exportPayload(), null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'japan-trip-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function importFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result));
+      if (!confirm('Import this trip? It replaces the current plan.')) return;
+      importData(data); renderAll();
+    } catch (e) { alert('Import failed: ' + e.message); }
+  };
+  reader.readAsText(file);
+}
+
+/* ------------------------------ theme ------------------------------ */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  $('themeColor').setAttribute('content', t === 'dark' ? '#121316' : '#f7f4ee');
+  $('btnTheme').innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
+  localStorage.setItem(TKEY, t);
+}
+function toggleTheme(){ applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
+
+/* ------------------------------ events ------------------------------ */
+contentEl.addEventListener('click', e => {
+  const dateInput = e.target.closest('.day-date-pill')?.querySelector('input[type="date"]');
+  if (dateInput && typeof dateInput.showPicker === 'function') {
+    try { dateInput.showPicker(); } catch (err) {}
+  }
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  if (action === 'add-day') { addDay(); renderAll(); return; }
+  if (action === 'add-spot-day') { openModal(null, btn.dataset.dayid); return; }
+  const id = btn.dataset.id || btn.dataset.dayid;
+  if (action === 'visit') { toggleVisit(id); renderAll(); }
+  else if (action === 'cycle-priority') { cyclePriority(id); renderAll(); }
+  else if (action === 'up') { reorder(id, -1); renderAll(); }
+  else if (action === 'down') { reorder(id, 1); renderAll(); }
+  else if (action === 'edit') { openModal(spotById(id)); }
+  else if (action === 'taxi') { openTaxiView(spotById(id)); }
+  else if (action === 'copy') { doCopy(spotById(id)); }
+  else if (action === 'nearby-toggle') { const did = btn.dataset.dayid; nearbyExpanded[did] = !nearbyExpanded[did]; renderAll(); }
+  else if (action === 'nearby-move') { moveSpotTo(btn.dataset.id, btn.dataset.dayid); renderAll(); }
+  else if (action === 'del') {
+    const s = spotById(id);
+    if (s && confirm('Delete "' + s.name + '"?')) { deleteSpot(id); renderAll(); }
+  }
+  else if (action === 'day-del') {
+    const i = dayIndex(btn.dataset.dayid);
+    if (i >= 0 && confirm('Delete ' + dayLabel(i) + '? Its spots move to the Wishlist.')) { deleteDay(btn.dataset.dayid); renderAll(); }
+  }
+  else if (action === 'sort-day') { sortDayById(id); renderAll(); }
+  else if (action === 'toggle-day') { dayCollapsed[id] = !isDayCollapsed(state.days.find(d => d.id === id) || { id }); renderContent(); }
+  else if (action === 'jump-day') { dayCollapsed[id] = false; renderContent(); jumpToDay(id); }
+  else if (action === 'taxi-day') {
+    const day = state.days.find(d => d.id === id);
+    if (day) openTaxiView({ ja: day.stay || '', name: '' });
+  }
+});
+contentEl.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const btn = e.target.closest('[data-action="add-spot-day"]');
+  if (btn) { e.preventDefault(); openModal(null, btn.dataset.dayid); }
+});
+let dragState = null;
+let dragScrollRaf = null;
+function stopDragScroll(){
+  if (dragScrollRaf) { cancelAnimationFrame(dragScrollRaf); dragScrollRaf = null; }
+}
+function updateDragScroll(clientY){
+  stopDragScroll();
+  const edge = 75;
+  const vh = window.innerHeight;
+  let speed = 0;
+  if (clientY < edge) speed = -Math.ceil((edge - clientY) / 5);
+  else if (clientY > vh - edge) speed = Math.ceil((clientY - (vh - edge)) / 5);
+  if (speed !== 0) {
+    const step = () => {
+      if (!dragState) return;
+      window.scrollBy(0, speed);
+      dragScrollRaf = requestAnimationFrame(step);
+    };
+    dragScrollRaf = requestAnimationFrame(step);
+  }
+}
+function clearDragClasses(){
+  contentEl.querySelectorAll('.dragging,.drag-over-top,.drag-over-bottom,.drag-target-day').forEach(el => {
+    el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom', 'drag-target-day');
+  });
+}
+contentEl.addEventListener('pointerdown', e => {
+  const handle = e.target.closest('.drag-handle');
+  if (!handle) return;
+  const card = handle.closest('.spot');
+  if (!card) return;
+  e.preventDefault();
+  handle.setPointerCapture(e.pointerId);
+  const rect = card.getBoundingClientRect();
+  const ghost = card.cloneNode(true);
+  ghost.classList.add('spot-drag-ghost');
+  ghost.style.width = rect.width + 'px';
+  ghost.style.left = rect.left + 'px';
+  ghost.style.top = rect.top + 'px';
+  const ghostDot = ghost.querySelector('.spot-dot');
+  if (ghostDot) ghostDot.remove();
+  document.body.appendChild(ghost);
+  dragState = {
+    id: handle.dataset.dragId,
+    pointerId: e.pointerId,
+    offsetX: e.clientX - rect.left,
+    offsetY: e.clientY - rect.top,
+    height: rect.height,
+    startCenterX: rect.left + rect.width / 2,
+    startCenterY: rect.top + rect.height / 2,
+    ghost,
+    targetId: null,
+    targetDayId: null,
+    after: false
+  };
+  card.classList.add('dragging');
+});
+contentEl.addEventListener('pointermove', e => {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const ghostTop = e.clientY - dragState.offsetY;
+  const ghostCenterY = ghostTop + dragState.height / 2;
+  if (dragState.ghost) {
+    dragState.ghost.style.left = (e.clientX - dragState.offsetX) + 'px';
+    dragState.ghost.style.top = ghostTop + 'px';
+  }
+  updateDragScroll(e.clientY);
+  clearDragClasses();
+  const srcCard = contentEl.querySelector('.spot[data-id="' + dragState.id + '"]');
+  if (srcCard) srcCard.classList.add('dragging');
+
+  // Require moving at least 14px from initial center before triggering drop targets
+  if (Math.abs(ghostCenterY - dragState.startCenterY) < 14) {
+    dragState.targetId = null;
+    dragState.targetDayId = null;
+    return;
+  }
+
+  const probeX = dragState.startCenterX;
+  const elUnder = document.elementFromPoint(probeX, ghostCenterY);
+  if (!elUnder) return;
+  const overCard = elUnder.closest('.spot');
+  const overDay = elUnder.closest('section.day');
+  if (overCard && overCard.dataset.id !== dragState.id) {
+    const rect = overCard.getBoundingClientRect();
+    const after = ghostCenterY > rect.top + rect.height / 2;
+    overCard.classList.add(after ? 'drag-over-bottom' : 'drag-over-top');
+    dragState.targetId = overCard.dataset.id;
+    dragState.targetDayId = overDay ? overDay.dataset.dayid : null;
+    dragState.after = after;
+  } else if (overDay) {
+    overDay.classList.add('drag-target-day');
+    dragState.targetId = null;
+    dragState.targetDayId = overDay.dataset.dayid;
+    dragState.after = true;
+  } else {
+    dragState.targetId = null;
+    dragState.targetDayId = null;
+  }
+});
+function finishDrag(e){
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const { id, ghost, targetId, targetDayId, after } = dragState;
+  dragState = null;
+  if (ghost && ghost.parentNode) ghost.remove();
+  stopDragScroll();
+  clearDragClasses();
+  if (targetId || targetDayId) {
+    moveSpotRelative(id, targetId, targetDayId, after);
+    renderAll();
+  }
+}
+contentEl.addEventListener('pointerup', finishDrag);
+contentEl.addEventListener('pointercancel', finishDrag);
+contentEl.addEventListener('input', e => {
+  if (e.target.dataset.role === 'day-city') {
+    const sizer = e.target.parentElement?.querySelector('.day-city-sizer');
+    if (sizer) sizer.textContent = e.target.value || 'Set city';
+  }
+});
+contentEl.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.role === 'move') { moveSpotTo(t.dataset.id, t.value); renderAll(); }
+  else  if (t.dataset.role === 'day-date') { updateDay(t.dataset.dayid, 'date', t.value); renderContent(); }
+  else if (t.dataset.role === 'day-city') { updateDay(t.dataset.dayid, 'city', t.value); renderContent(); }
+  else if (t.dataset.role === 'day-stay') { updateDay(t.dataset.dayid, 'stay', t.value); renderAll(); }
+});
+
+$('tabItinerary').addEventListener('click', () => { activeTab = 'itinerary'; $('tabItinerary').classList.add('active'); $('tabItinerary').setAttribute('aria-selected','true'); $('tabWishlist').classList.remove('active'); $('tabWishlist').setAttribute('aria-selected','false'); renderContent(); });
+$('tabWishlist').addEventListener('click', () => { activeTab = 'wishlist'; $('tabWishlist').classList.add('active'); $('tabWishlist').setAttribute('aria-selected','true'); $('tabItinerary').classList.remove('active'); $('tabItinerary').setAttribute('aria-selected','false'); renderContent(); });
+$('fSearch').addEventListener('input', e => { filters.q = e.target.value; renderContent(); });
+$('fCity').addEventListener('change', e => { filters.city = e.target.value; renderContent(); });
+$('fCat').addEventListener('change', e => { filters.cat = e.target.value; renderContent(); });
+$('btnMustGo').addEventListener('click', () => {
+  filters.must = !filters.must;
+  $('btnMustGo').classList.toggle('active', filters.must);
+  renderContent();
+});
+$('btnAdd').addEventListener('click', () => openModal(null));
+$('mSave').addEventListener('click', () => { saveFromModal(); updateTripTotal(); });
+$('mCancel').addEventListener('click', closeModal);
+$('mDelete').addEventListener('click', () => {
+  const s = spotById(editingId);
+  if (s && confirm('Delete "' + s.name + '"?')) { deleteSpot(editingId); closeModal(); renderAll(); }
+});
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeModal(); });
+$('taxiClose').addEventListener('click', closeTaxiView);
+$('taxiView').addEventListener('click', e => { if (e.target === $('taxiView')) closeTaxiView(); });
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { $('mTime').value = b.dataset.chip; }));
+if ($('btnAutoFill')) $('btnAutoFill').addEventListener('click', () => autoFillSpotDetails(null));
+if ($('mMaps')) $('mMaps').addEventListener('change', handleMapsUrlPaste);
+$('btnTheme').addEventListener('click', toggleTheme);
+$('btnExport').addEventListener('click', exportTrip);
+$('btnImport').addEventListener('click', () => $('fileImport').click());
+$('btnCurrency').addEventListener('click', () => { const p = $('currencyPanel'); if (p.style.display === 'none') { p.style.display = ''; refreshCurrencyResult(); } else { p.style.display = 'none'; } });
+$('currencyClose').addEventListener('click', () => { $('currencyPanel').style.display = 'none'; });
+$('convYen').addEventListener('input', () => { const r = Number(localStorage.getItem('currencyRate') || '165'); $('convResult').textContent = '→ ' + (parseFloat($('convYen').value) / r || 0).toFixed(2) + ' €'; $('convEur').value = ($('convYen').value ? (parseFloat($('convYen').value) / r || 0).toFixed(2) : ''); });
+$('convEur').addEventListener('input', () => { const r = Number(localStorage.getItem('currencyRate') || '165'); $('convResultEur').textContent = '→ ' + (parseFloat($('convEur').value) * r || 0).toFixed(0) + ' ¥'; $('convYen').value = ($('convEur').value ? (parseFloat($('convEur').value) * r || 0).toFixed(0) : ''); });
+$('currencyRate').addEventListener('input', () => { const r = Number($('currencyRate').value) || 165; localStorage.setItem('currencyRate', String(r)); refreshCurrencyResult(); renderContent(); updateTripTotal(); });
+function updateTripTotal(){
+  const rate = Number(localStorage.getItem('currencyRate') || '165');
+  let yen = 0;
+  state.spots.forEach(s => { if (s.dayId) yen += Number(s.estCost || 0); });
+  const el = document.getElementById('tripTotalYen');
+  if (el) el.textContent = yen + '¥ ≈ ' + (yen / rate).toFixed(2) + '€';
+}
+function refreshCurrencyResult(){ const r = Number($('currencyRate').value || localStorage.getItem('currencyRate') || '165'); $('convResult').textContent = '→ ' + (parseFloat($('convYen').value) / r || 0).toFixed(2) + ' €'; $('convResultEur').textContent = '→ ' + (parseFloat($('convEur').value) * r || 0).toFixed(0) + ' ¥'; }
+async function fetchLiveRate(){
+  const btn = $('btnFetchRate');
+  const status = $('rateStatus');
+  if (!btn || !status) return;
+  btn.disabled = true;
+  status.textContent = 'Fetching…';
+  try {
+    const res = await fetch('https://api.frankfurter.app/latest?from=EUR&to=JPY');
+    if (!res.ok) throw new Error('Network error');
+    if (!(res.headers.get('content-type') || '').includes('application/json')) throw new Error('Non-JSON response');
+    const data = await res.json();
+    const rate = data && data.rates && Number(data.rates.JPY);
+    if (!rate || isNaN(rate)) throw new Error('Invalid rate');
+    const rounded = rate.toFixed(2);
+    $('currencyRate').value = rounded;
+    localStorage.setItem('currencyRate', rounded);
+    localStorage.setItem('currencyRateDate', data.date || new Date().toISOString().slice(0, 10));
+    status.textContent = 'Updated (' + (data.date || 'today') + ')';
+    refreshCurrencyResult();
+    renderContent();
+    updateTripTotal();
+  } catch (e) {
+    const cachedDate = localStorage.getItem('currencyRateDate');
+    status.textContent = cachedDate ? 'Offline · cached ' + cachedDate : 'Offline · using manual rate';
+  } finally {
+    btn.disabled = false;
+  }
+}
+function startBlankTrip(){
+  if (!confirm('Clear all current days and spots to start a blank itinerary?')) return;
+  state = { days: [{ id: uid(), date: '', city: '', stay: '' }], spots: [] };
+  save();
+  renderAll();
+}
+$('fileImport').addEventListener('change', e => { if (e.target.files && e.target.files[0]) importFile(e.target.files[0]); e.target.value = ''; });
+
+/* ------------------------------ print view ------------------------------ */
+let printing = false;
+function printSpotLine(s){
+  const res = RES_LABELS[s.res] || '';
+  const meta = [s.time, s.ward, s.city, s.station].filter(Boolean).map(esc).join(' · ')
+    + (res && s.res !== 'walkin' ? ' · ' + esc(res) : '')
+    + (s.estCost ? ' · ¥' + esc(s.estCost) : '');
+  const pay = s.payment === 'cash' ? '<span class="print-cash">Cash Only</span>' : '';
+  return '<div class="print-spot">'
+    + '<span class="print-box">' + (s.visited ? '☑' : '☐') + '</span>'
+    + '<div class="print-spot-name">' + esc(s.name) + (s.ja ? ' <span class="print-ja">' + esc(s.ja) + '</span>' : '') + pay + '</div>'
+    + (meta ? '<div class="print-spot-meta">' + meta + '</div>' : '')
+    + (s.notes ? '<div class="print-spot-notes">' + esc(s.notes) + '</div>' : '')
+    + '</div>';
+}
+function renderPrintView(){
+  const rate = Number(localStorage.getItem('currencyRate') || '165');
+  const pin = String(localStorage.getItem('lockerPin') || '').trim();
+  const totalYen = state.spots.reduce((sum, s) => s.dayId ? sum + (Number(s.estCost) || 0) : sum, 0);
+  const subParts = [];
+  if (totalYen > 0) subParts.push('Est. Total: ' + totalYen + '¥ ≈ ' + (totalYen / rate).toFixed(2) + '€');
+  if (pin) subParts.push('Pin: ' + esc(pin));
+  let html = '<div class="print-view"><div class="print-header"><h1 class="print-title">Japan Trip Cheat Sheet</h1>'
+    + (subParts.length ? '<span class="print-sub">' + subParts.join(' · ') + '</span>' : '')
+    + '</div><div class="print-grid">';
+  state.days.forEach((d, i) => {
+    const ds = state.spots.filter(s => s.dayId === d.id);
+    const spend = ds.reduce((sum, s) => sum + (Number(s.estCost) || 0), 0);
+    const countTxt = ds.length + ' stop' + (ds.length === 1 ? '' : 's') + (spend > 0 ? ' · ' + spend + '¥' : '');
+    html += '<section class="print-day"><h2><span>' + dayLabel(i)
+      + (d.date ? ' · ' + esc(d.date) : '') + (d.city ? ' · ' + esc(d.city) : '')
+      + '</span><span class="print-count">' + countTxt + '</span></h2>';
+    if (d.stay) html += '<div class="print-stay">Stay / Transit: ' + esc(d.stay) + '</div>';
+    html += ds.length ? ds.map(printSpotLine).join('') : '<p class="print-empty">No spots scheduled.</p>';
+    html += '</section>';
+  });
+  const wish = state.spots.filter(s => !s.dayId);
+  if (wish.length) {
+    html += '<section class="print-day"><h2><span>Wishlist</span><span class="print-count">' + wish.length + ' stop' + (wish.length === 1 ? '' : 's') + '</span></h2>'
+      + wish.map(printSpotLine).join('') + '</section>';
+  }
+  html += '</div></div>';
+  contentEl.innerHTML = html;
+}
+function enterPrint(){ if (!printing){ printing = true; renderPrintView(); } }
+function exitPrint(){ if (printing){ printing = false; renderAll(); } }
+$('btnPrint').addEventListener('click', () => { enterPrint(); window.print(); exitPrint(); });
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeprint', enterPrint);
+  window.addEventListener('afterprint', exitPrint);
+  try {
+    const mq = window.matchMedia('print');
+    const onChange = e => { if (e.matches) enterPrint(); else exitPrint(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  } catch (err) {}
+}
+
+/* --------------------------- survival phrases --------------------------- */
+const PHRASES = [
+  { en:'Table for two, please', ja:'二人です', ro:'Futari desu' },
+  { en:'English menu, please', ja:'英語のメニューはありますか？', ro:'Eigo no menyū wa arimasu ka?' },
+  { en:'Water, please', ja:'お水をお願いします', ro:'Omizu o onegai shimasu' },
+  { en:'No meat / I have an allergy', ja:'お肉なし・アレルギーがあります', ro:'Oniku nashi / Arerugī ga arimasu' },
+  { en:'Check / bill, please', ja:'お会計をお願いします', ro:'Okaikei o onegai shimasu' },
+  { en:'Separate checks, please', ja:'別々でお願いします', ro:'Betsubetsu de onegai shimasu' },
+  { en:'Can I pay by card / IC card?', ja:'カード・ICカードは使えますか？', ro:'Kādo / IC kādo wa tsukaemasu ka?' },
+  { en:'Where is the station / exit?', ja:'駅・出口はどこですか？', ro:'Eki / Deguchi wa doko desu ka?' },
+  { en:'Does this train go to [station]?', ja:'この電車は〜に行きますか？', ro:'Kono densha wa ~ ni ikimasu ka?' },
+  { en:'Excuse me / Thank you', ja:'すみません / ありがとうございます', ro:'Sumimasen / Arigatō gozaimasu' }
+];
+const PKEY = 'japan_trip_custom_phrases_v1';
+let customPhrases = [];
+function loadCustomPhrases(){
+  try {
+    const raw = localStorage.getItem(PKEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        customPhrases = arr.filter(p => p && (p.en || p.ja)).map(p => ({
+          id: p.id || uid(),
+          en: String(p.en || '').trim(),
+          ja: String(p.ja || '').trim(),
+          ro: String(p.ro || '').trim(),
+          custom: true
+        }));
+      }
+    }
+  } catch (e) {}
+}
+function saveCustomPhrases(){
+  localStorage.setItem(PKEY, JSON.stringify(customPhrases));
+}
+function allPhrases(){
+  return customPhrases.concat(PHRASES);
+}
+function renderPhrases(){
+  const list = allPhrases();
+  $('phraseList').innerHTML = list.map((p, i) =>
+    '<div class="phrase-card" data-phrase="' + i + '" role="button" tabindex="0">' +
+      (p.custom ? '<button class="phrase-del" type="button" data-del-phrase="' + esc(p.id) + '" aria-label="Delete custom phrase">' + icon('trash') + '</button>' : '') +
+      '<span class="phrase-en">' + esc(p.en) + '</span>' +
+      '<span class="phrase-ja">' + esc(p.ja) + '</span>' +
+      (p.ro ? '<span class="phrase-ro">' + esc(p.ro) + '</span>' : '') +
+    '</div>').join('');
+}
+function nextFrame(fn){
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(fn));
+  else setTimeout(fn, 32);
+}
+let drawerTimer = null;
+function openPhraseDrawer(){
+  renderPhrases();
+  const d = $('phraseDrawer');
+  d.classList.add('open');
+  nextFrame(() => d.classList.add('shown'));
+}
+function closePhraseDrawer(){
+  const d = $('phraseDrawer');
+  d.classList.remove('shown');
+  clearTimeout(drawerTimer);
+  drawerTimer = setTimeout(() => d.classList.remove('open'), 320);
+}
+function openPhraseZoom(i){
+  const p = allPhrases()[i];
+  if (!p) return;
+  $('zoomJa').textContent = p.ja;
+  $('zoomEn').textContent = p.en;
+  $('zoomRo').textContent = p.ro;
+  $('phraseZoom').classList.add('open');
+}
+function closePhraseZoom(){ $('phraseZoom').classList.remove('open'); }
+$('btnPhrases').addEventListener('click', openPhraseDrawer);
+$('phraseCloseBtn').addEventListener('click', closePhraseDrawer);
+$('phraseBackdrop').addEventListener('click', closePhraseDrawer);
+$('phraseList').addEventListener('click', e => {
+  const delBtn = e.target.closest('[data-del-phrase]');
+  if (delBtn) {
+    e.stopPropagation();
+    const pid = delBtn.getAttribute('data-del-phrase');
+    customPhrases = customPhrases.filter(p => p.id !== pid);
+    saveCustomPhrases();
+    renderPhrases();
+    return;
+  }
+  const card = e.target.closest('[data-phrase]');
+  if (card) openPhraseZoom(+card.getAttribute('data-phrase'));
+});
+$('phraseList').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('[data-phrase]');
+  if (card) { e.preventDefault(); openPhraseZoom(+card.getAttribute('data-phrase')); }
+});
+$('btnToggleAddPhrase').addEventListener('click', () => {
+  const form = $('phraseAddForm');
+  const open = form.classList.toggle('open');
+  if (open) $('pEn').focus();
+});
+$('btnCancelPhrase').addEventListener('click', () => {
+  $('phraseAddForm').classList.remove('open');
+  $('pEn').value = ''; $('pJa').value = ''; $('pRo').value = '';
+});
+$('btnSavePhrase').addEventListener('click', () => {
+  const en = $('pEn').value.trim();
+  const ja = $('pJa').value.trim();
+  const ro = $('pRo').value.trim();
+  if (!en || !ja) { alert('Please enter both English and Japanese text.'); (!en ? $('pEn') : $('pJa')).focus(); return; }
+  customPhrases.unshift({ id: uid(), en, ja, ro, custom: true });
+  saveCustomPhrases();
+  $('pEn').value = ''; $('pJa').value = ''; $('pRo').value = '';
+  $('phraseAddForm').classList.remove('open');
+  renderPhrases();
+  showToast('Phrase saved');
+});
+$('phraseZoom').addEventListener('click', closePhraseZoom);
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('phraseZoom').classList.contains('open')) closePhraseZoom();
+    else if ($('phraseDrawer').classList.contains('open')) closePhraseDrawer();
+    else if ($('taxiView') && $('taxiView').classList.contains('open')) closeTaxiView();
+    else if ($('overlay') && $('overlay').classList.contains('open')) closeModal();
+  });
+}
+
+/* ------------------------------ init ------------------------------ */
+(function init(){
+  const savedTheme = localStorage.getItem(TKEY);
+  const prefersDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+  load();
+  loadCustomPhrases();
+  renderAll();
+  // currency rate default + init input
+  if (!localStorage.getItem('currencyRate')) localStorage.setItem('currencyRate', '165');
+  if ($('currencyRate')) $('currencyRate').value = localStorage.getItem('currencyRate') || '165';
+  const cachedRateDate = localStorage.getItem('currencyRateDate');
+  if (cachedRateDate && $('rateStatus')) $('rateStatus').textContent = 'Cached ' + cachedRateDate;
+  if ($('btnFetchRate')) $('btnFetchRate').addEventListener('click', fetchLiveRate);
+  if ($('btnStartBlank')) $('btnStartBlank').addEventListener('click', startBlankTrip);
+  const lpVal = localStorage.getItem('lockerPin');
+  if ($('lockerPin')) $('lockerPin').value = lpVal || '';
+  $('lockerPin').addEventListener('input', () => { localStorage.setItem('lockerPin', $('lockerPin').value); });
+  if ($('btnCopyPin')) $('btnCopyPin').addEventListener('click', () => { const v = ($('lockerPin').value || '').trim(); if (v) copyTextWithFallback(v); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
