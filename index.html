@@ -90,13 +90,27 @@ body::before{
 }
 .tabs button.active .badge{background:var(--verm); color:#fff;}
 
-.filters{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
-.filters input,.filters select{
-  height:42px; border:1px solid var(--line); border-radius:12px; background:var(--card);
-  color:var(--text); font-size:16px; padding:0 12px;
+.filters{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center;}
+.filters input{
+  height:40px; border:1px solid var(--line); border-radius:12px; background:var(--card);
+  color:var(--text); font-size:15px; padding:0 12px; flex:1 1 auto; min-width:0;
 }
-.filters input{flex:1 1 100%;}
-.filters select{flex:1;}
+.filter-toggle{height:40px; padding:0 12px; border-radius:12px; flex-shrink:0;}
+.filter-toggle.has-active{border-color:var(--verm); color:var(--verm); background:var(--verm-soft);}
+.filter-drawer{
+  display:none; flex-wrap:wrap; gap:8px; width:100%; margin-top:2px;
+}
+.filter-drawer.open{display:flex;}
+.filter-drawer select{
+  height:38px; border:1px solid var(--line); border-radius:12px; background:var(--card);
+  color:var(--text); font-size:14px; padding:0 10px; flex:1 1 130px;
+}
+.stay-add-btn{
+  background:transparent; border:0; color:var(--muted); font-size:12px; font-weight:600;
+  padding:2px 4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+  flex:1 1 100%;
+}
+.stay-add-btn:hover{color:var(--text);}
 
 .day-jump-bar{
   display:flex; align-items:center; gap:6px; padding:8px 2px 2px;
@@ -105,6 +119,27 @@ body::before{
 }
 .day-jump-bar::-webkit-scrollbar{display:none;}
 .day-jump-bar .ibtn{height:34px; padding:0 11px; font-size:12.5px; flex-shrink:0;}
+
+.settings-panel{
+  margin-top:8px; padding:12px 14px; border:1px solid var(--line); border-radius:14px;
+  background:var(--card); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px;
+}
+.settings-head{display:flex; align-items:center; justify-content:space-between;}
+.settings-head strong{font-family:var(--serif); font-size:15px; letter-spacing:.02em;}
+.settings-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;}
+.settings-grid .ibtn{justify-content:flex-start; height:38px; padding:0 11px; font-size:13px;}
+.day-menu-wrap{position:relative; margin-left:auto; flex-shrink:0;}
+.day-menu{
+  position:absolute; right:0; top:38px; z-index:25; min-width:175px;
+  background:var(--card); border:1px solid var(--line); border-radius:12px;
+  box-shadow:var(--shadow); padding:5px; display:none; flex-direction:column; gap:3px;
+}
+.day-menu.open{display:flex;}
+.day-menu .ibtn, .day-menu a.ibtn{
+  width:100%; height:36px; justify-content:flex-start; border:0; border-radius:8px;
+  background:transparent; padding:0 10px; font-size:13px;
+}
+.day-menu .ibtn:hover, .day-menu a.ibtn:hover{background:var(--line-soft);}
 
 /* ---------- days ---------- */
 @media (max-width: 480px){
@@ -116,8 +151,7 @@ body::before{
   .topbar .ibtn{min-width:34px; height:34px; padding:0 7px;}
   .topbar .ibtn svg{width:16px; height:16px;}
 
-  .day-actions-row{display:flex; align-items:center; gap:6px; flex:1 1 100%; margin-top:2px;}
-  .day-actions-row .day-count{margin-left:0; margin-right:auto;}
+  .day-count{margin-left:0; font-size:11.5px;}
 
   .visit-toggle{
     position:absolute; top:12px; right:12px; z-index:2;
@@ -514,11 +548,8 @@ body::before{
         <small>Itinerary Planner</small>
       </div>
     </div>
-    <button class="ibtn" id="btnPrint" aria-label="Print itinerary" title="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg></button>
-    <button class="ibtn" id="btnTheme" aria-label="Toggle dark mode"></button>
-    <button class="ibtn" id="btnExport" aria-label="Export trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 9l6 6 6-6"/><path d="M4 21h16"/></svg></button>
-    <button class="ibtn" id="btnImport" aria-label="Import trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M6 9l6-6 6 6"/><path d="M4 21h16"/></svg></button>
     <button class="ibtn" id="btnCurrency" title="¥ / € converter" aria-label="Currency converter">¥ / €</button>
+    <button class="ibtn" id="btnSettings" title="Trip settings & tools" aria-label="Trip settings">⚙</button>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
   </header>
 
@@ -529,16 +560,32 @@ body::before{
 
   <div class="filters">
     <input type="search" id="fSearch" placeholder="Search name, neighborhood, notes…" aria-label="Search spots">
-    <select id="fCity" aria-label="Filter by city"><option value="all">All cities</option></select>
-    <select id="fCat" aria-label="Filter by category">
-      <option value="all">All categories</option>
-      <option value="food">Food / Ramen</option>
-      <option value="cafe">Cafe / Matcha</option>
-      <option value="shopping">Shopping</option>
-      <option value="sightseeing">Sightseeing</option>
-      <option value="transit">Transit / Hotel</option>
-    </select>
-    <button class="ibtn" id="btnMustGo" data-role="must-go-filter" aria-label="Must-Go filter" style="font-size:12px; min-width:36px;">Must-Go</button>
+    <button class="ibtn filter-toggle" id="btnToggleFilters" type="button" aria-expanded="false">Filters <span id="filterBadge"></span></button>
+    <div class="filter-drawer" id="filterDrawer">
+      <select id="fCity" aria-label="Filter by city"><option value="all">All cities</option></select>
+      <select id="fCat" aria-label="Filter by category">
+        <option value="all">All categories</option>
+        <option value="food">Food / Ramen</option>
+        <option value="cafe">Cafe / Matcha</option>
+        <option value="shopping">Shopping</option>
+        <option value="sightseeing">Sightseeing</option>
+        <option value="transit">Transit / Hotel</option>
+      </select>
+      <button class="ibtn" id="btnMustGo" data-role="must-go-filter" aria-label="Must-Go filter" style="font-size:12px; min-width:36px;">Must-Go</button>
+    </div>
+  </div>
+  <div class="settings-panel" id="settingsPanel" style="display:none">
+    <div class="settings-head">
+      <strong>Trip Settings &amp; Tools</strong>
+      <button class="currency-close" id="settingsClose" title="Close" type="button">✕</button>
+    </div>
+    <div class="settings-grid">
+      <button class="ibtn" id="btnTheme" type="button" aria-label="Toggle dark mode"></button>
+      <button class="ibtn" id="btnPrint" type="button" aria-label="Print itinerary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg><span>Print Sheet</span></button>
+      <button class="ibtn" id="btnExport" type="button" aria-label="Export trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 9l6 6 6-6"/><path d="M4 21h16"/></svg><span>Export JSON</span></button>
+      <button class="ibtn" id="btnImport" type="button" aria-label="Import trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M6 9l6-6 6 6"/><path d="M4 21h16"/></svg><span>Import JSON</span></button>
+      <button class="ibtn danger" id="btnStartBlank" type="button" style="grid-column:1 / -1;">Start Blank Trip</button>
+    </div>
   </div>
 
   <div class="currency-panel" id="currencyPanel" style="display:none">
@@ -566,7 +613,6 @@ body::before{
     <div class="currency-row" style="margin-top:4px;">
       <span class="currency-label">Locker / Seat Pin</span>
       <input class="currency-input" id="lockerPin" placeholder="e.g. Kyoto Sta Locker #B42 · Car 7 Seat 12A" style="width:150px;"><button class="ibtn" id="btnCopyPin" type="button" style="height:28px; min-width:auto; padding:0 8px; font-size:11.5px;">Copy</button>
-      <button class="ibtn danger" id="btnStartBlank" type="button" style="height:28px; min-width:auto; padding:0 9px; font-size:11.5px; margin-left:auto;">Start Blank</button>
       <button class="currency-close" id="currencyClose" title="Close">✕</button>
     </div>
   </div>
@@ -720,6 +766,7 @@ const ICONS = {
   route:'<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 16.4c1.6-1.6 2-3.6 3.6-4.2 1.6-.6 2.4-2.2 3.6-3.6"/>',
   taxi:'<rect x="3" y="10" width="18" height="7" rx="2"/><path d="M6 10l1.5-4h9L18 10"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/><path d="M9 3.5h6"/>',
   sort:'<path d="M3 6h18M6 12h12M10 18h4"/>',
+  dots:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
   copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
   chevron:'<path d="M17 6l-4.5 4.5-4.5-4.5"/>',
@@ -746,6 +793,8 @@ const dayWeekday = {};
 let activeTab = 'itinerary';
 let nearbyExpanded = {};
 let dayCollapsed = {};
+let openDayMenuId = null;
+let stayExpanded = {};
 function localDateOffsetStr(offsetDays){
   const dt = new Date();
   dt.setDate(dt.getDate() + (offsetDays || 0));
@@ -1123,11 +1172,14 @@ const now = new Date(); const todayStr = [now.getFullYear(), String(now.getMonth
             '<span class="day-city-sizer" aria-hidden="true">' + esc(d.city || 'Set city') + '</span>' +
             '<input type="text" size="1" class="day-city-pill" value="' + esc(d.city) + '" placeholder="Set city" data-role="day-city" data-dayid="' + d.id + '" aria-label="Main city">' +
           '</span>' +
-          '<div class="day-actions-row">' +
-            '<span class="day-count">' + (doneCount > 0 ? doneCount + '/' : '') + inDay.length + (inDay.length !== total ? ' (' + total + ')' : '') + ' stop' + (total === 1 ? '' : 's') + (total > 0 && doneCount === total ? ' ✓' : '') + '</span>' +
-            (inDay.length ? '<a class="ibtn route-link" href="' + esc(routeFor(inDay)) + '" target="_blank" rel="noopener" aria-label="Open ' + dayLabel(i) + ' route in Google Maps" title="Route">' + icon('route') + '</a>' : '') +
-            '<button class="ibtn" data-action="sort-day" data-dayid="' + d.id + '" aria-label="Sort by time" title="Sort">' + icon('sort') + '</button>' +
-            '<button class="ibtn danger" data-action="day-del" data-dayid="' + d.id + '" aria-label="Delete day">' + icon('trash') + '</button>' +
+          '<span class="day-count">' + (doneCount > 0 ? doneCount + '/' : '') + inDay.length + (inDay.length !== total ? ' (' + total + ')' : '') + ' stop' + (total === 1 ? '' : 's') + (total > 0 && doneCount === total ? ' ✓' : '') + '</span>' +
+          '<div class="day-menu-wrap">' +
+            '<button type="button" class="ibtn" data-action="day-menu" data-dayid="' + d.id + '" aria-label="Day options" aria-expanded="' + (openDayMenuId === d.id) + '">' + icon('dots') + '</button>' +
+            '<div class="day-menu' + (openDayMenuId === d.id ? ' open' : '') + '">' +
+              (inDay.length ? '<a class="ibtn route-link" href="' + esc(routeFor(inDay)) + '" target="_blank" rel="noopener">' + icon('route') + '<span>Transit Route</span></a>' : '') +
+              '<button type="button" class="ibtn" data-action="sort-day" data-dayid="' + d.id + '">' + icon('sort') + '<span>Sort by Time</span></button>' +
+              '<button type="button" class="ibtn danger" data-action="day-del" data-dayid="' + d.id + '">' + icon('trash') + '<span>Delete Day</span></button>' +
+            '</div>' +
           '</div>' +
           (() => {
             const spots = state.spots.filter(s => s.dayId === d.id);
@@ -1135,10 +1187,12 @@ const now = new Date(); const todayStr = [now.getFullYear(), String(now.getMonth
             const rate = Number(localStorage.getItem('currencyRate') || '165');
             return spend > 0 ? '<div class="day-spend"><span>' + esc(dayLabel(i)) + '</span>: <span>' + spend + '¥</span> ≈ ' + (spend / rate).toFixed(1) + '€</div>' : '';
           })() +
-          '<div class="stay-row" style="display:flex; gap:6px; flex:1 1 100%; align-items:center;">' +
-          '<input type="text" class="day-stay" placeholder="Base hotel or train reservation note…" value="' + esc(d.stay || '') + '" data-role="day-stay" data-dayid="' + d.id + '" aria-label="Stay note"> ' +
-          '<button class="ibtn" data-action="taxi-day" data-dayid="' + d.id + '" aria-label="Show stay note to taxi driver or staff">' + icon('taxi') + 'Taxi</button>' +
-          '</div>' +
+          ((d.stay || stayExpanded[d.id])
+            ? '<div class="stay-row" style="display:flex; gap:6px; flex:1 1 100%; align-items:center;">' +
+                '<input type="text" class="day-stay" placeholder="Base hotel or train reservation note…" value="' + esc(d.stay || '') + '" data-role="day-stay" data-dayid="' + d.id + '" aria-label="Stay note"> ' +
+                '<button class="ibtn" data-action="taxi-day" data-dayid="' + d.id + '" aria-label="Show stay note to taxi driver or staff">' + icon('taxi') + 'Taxi</button>' +
+              '</div>'
+            : '<button type="button" class="stay-add-btn" data-action="expand-stay" data-dayid="' + d.id + '">+ Add hotel / transit note</button>') +
         '</div>' +
         renderNearbyBanner(d) +
         '<div class="day-list">' + (inDay.length ? inDay.map((s, j) => spotCard(s, j, inDay.length)).join('') : (total ? emptyMsg('No spots match the current filters.') : '<div class="empty empty-add" role="button" tabindex="0" data-action="add-spot-day" data-dayid="' + d.id + '" aria-label="Add spot to ' + dayLabel(i) + '">' + icon('torii') + 'No spots yet — tap here or + to add one.</div>')) + '</div>' +
@@ -1375,7 +1429,7 @@ function importFile(file){
 function applyTheme(t){
   document.documentElement.dataset.theme = t;
   $('themeColor').setAttribute('content', t === 'dark' ? '#121316' : '#f7f4ee');
-  $('btnTheme').innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
+  $('btnTheme').innerHTML = icon(t === 'dark' ? 'sun' : 'moon') + '<span>' + (t === 'dark' ? 'Light Mode' : 'Dark Mode') + '</span>';
   localStorage.setItem(TKEY, t);
 }
 function toggleTheme(){ applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
@@ -1392,6 +1446,13 @@ contentEl.addEventListener('click', e => {
   if (action === 'add-day') { addDay(); renderAll(); return; }
   if (action === 'add-spot-day') { openModal(null, btn.dataset.dayid); return; }
   const id = btn.dataset.id || btn.dataset.dayid;
+  if (action === 'day-menu') { openDayMenuId = (openDayMenuId === id) ? null : id; renderContent(); return; }
+  if (action === 'expand-stay') {
+    stayExpanded[id] = true;
+    renderContent();
+    const inp = contentEl.querySelector('input[data-role="day-stay"][data-dayid="' + id + '"]');
+    if (inp) inp.focus();
+  }
   if (action === 'visit') { toggleVisit(id); renderAll(); }
   else if (action === 'cycle-priority') { cyclePriority(id); renderAll(); }
   else if (action === 'up') { reorder(id, -1); renderAll(); }
@@ -1406,10 +1467,11 @@ contentEl.addEventListener('click', e => {
     if (s && confirm('Delete "' + s.name + '"?')) { deleteSpot(id); renderAll(); }
   }
   else if (action === 'day-del') {
+    openDayMenuId = null;
     const i = dayIndex(btn.dataset.dayid);
     if (i >= 0 && confirm('Delete ' + dayLabel(i) + '? Its spots move to the Wishlist.')) { deleteDay(btn.dataset.dayid); renderAll(); }
   }
-  else if (action === 'sort-day') { sortDayById(id); renderAll(); }
+  else if (action === 'sort-day') { openDayMenuId = null; sortDayById(id); renderAll(); }
   else if (action === 'toggle-day') { dayCollapsed[id] = !isDayCollapsed(state.days.find(d => d.id === id) || { id }); renderContent(); }
   else if (action === 'jump-day') { dayCollapsed[id] = false; renderContent(); jumpToDay(id); }
   else if (action === 'taxi-day') {
@@ -1552,12 +1614,25 @@ contentEl.addEventListener('change', e => {
 $('tabItinerary').addEventListener('click', () => { activeTab = 'itinerary'; $('tabItinerary').classList.add('active'); $('tabItinerary').setAttribute('aria-selected','true'); $('tabWishlist').classList.remove('active'); $('tabWishlist').setAttribute('aria-selected','false'); renderContent(); });
 $('tabWishlist').addEventListener('click', () => { activeTab = 'wishlist'; $('tabWishlist').classList.add('active'); $('tabWishlist').setAttribute('aria-selected','true'); $('tabItinerary').classList.remove('active'); $('tabItinerary').setAttribute('aria-selected','false'); renderContent(); });
 $('fSearch').addEventListener('input', e => { filters.q = e.target.value; renderContent(); });
-$('fCity').addEventListener('change', e => { filters.city = e.target.value; renderContent(); });
-$('fCat').addEventListener('change', e => { filters.cat = e.target.value; renderContent(); });
+$('fCity').addEventListener('change', e => { filters.city = e.target.value; renderContent(); updateFilterBadge(); });
+$('fCat').addEventListener('change', e => { filters.cat = e.target.value; renderContent(); updateFilterBadge(); });
 $('btnMustGo').addEventListener('click', () => {
   filters.must = !filters.must;
   $('btnMustGo').classList.toggle('active', filters.must);
   renderContent();
+  updateFilterBadge();
+});
+function updateFilterBadge(){
+  const count = (filters.city !== 'all' ? 1 : 0) + (filters.cat !== 'all' ? 1 : 0) + (filters.must ? 1 : 0);
+  const btn = $('btnToggleFilters');
+  const badge = $('filterBadge');
+  if (badge) badge.textContent = count ? '(' + count + ')' : '';
+  if (btn) btn.classList.toggle('has-active', count > 0);
+}
+if ($('btnToggleFilters')) $('btnToggleFilters').addEventListener('click', () => {
+  const drawer = $('filterDrawer');
+  const open = drawer.classList.toggle('open');
+  $('btnToggleFilters').setAttribute('aria-expanded', String(open));
 });
 $('btnAdd').addEventListener('click', () => openModal(null));
 $('mSave').addEventListener('click', () => { saveFromModal(); updateTripTotal(); });
@@ -1575,8 +1650,11 @@ if ($('mMaps')) $('mMaps').addEventListener('change', handleMapsUrlPaste);
 $('btnTheme').addEventListener('click', toggleTheme);
 $('btnExport').addEventListener('click', exportTrip);
 $('btnImport').addEventListener('click', () => $('fileImport').click());
-$('btnCurrency').addEventListener('click', () => { const p = $('currencyPanel'); if (p.style.display === 'none') { p.style.display = ''; refreshCurrencyResult(); } else { p.style.display = 'none'; } });
+$('btnCurrency').addEventListener('click', () => { const p = $('currencyPanel'); if (p.style.display === 'none') { p.style.display = ''; const sp = $('settingsPanel'); if (sp) sp.style.display = 'none'; refreshCurrencyResult(); } else { p.style.display = 'none'; } });
 $('currencyClose').addEventListener('click', () => { $('currencyPanel').style.display = 'none'; });
+$('settingsClose').addEventListener('click', () => { $('settingsPanel').style.display = 'none'; });
+if ($('btnSettings')) $('btnSettings').addEventListener('click', () => { const sp = $('settingsPanel'); const cp = $('currencyPanel'); if (cp) cp.style.display = 'none'; sp.style.display = sp.style.display === 'none' ? '' : 'none'; });
+document.addEventListener('click', e => { if (openDayMenuId && !e.target.closest('.day-menu-wrap')) { openDayMenuId = null; renderContent(); } });
 $('convYen').addEventListener('input', () => { const r = Number(localStorage.getItem('currencyRate') || '165'); $('convResult').textContent = '→ ' + (parseFloat($('convYen').value) / r || 0).toFixed(2) + ' €'; $('convEur').value = ($('convYen').value ? (parseFloat($('convYen').value) / r || 0).toFixed(2) : ''); });
 $('convEur').addEventListener('input', () => { const r = Number(localStorage.getItem('currencyRate') || '165'); $('convResultEur').textContent = '→ ' + (parseFloat($('convEur').value) * r || 0).toFixed(0) + ' ¥'; $('convYen').value = ($('convEur').value ? (parseFloat($('convEur').value) * r || 0).toFixed(0) : ''); });
 $('currencyRate').addEventListener('input', () => { const r = Number($('currencyRate').value) || 165; localStorage.setItem('currencyRate', String(r)); refreshCurrencyResult(); renderContent(); updateTripTotal(); });
